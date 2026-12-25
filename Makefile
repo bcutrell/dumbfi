@@ -1,5 +1,9 @@
 # DumbFi Makefile - Cross-language build commands
 
+# Website: open http://localhost:8000
+site:
+	python3 -m http.server 8000 --directory site
+
 # Python commands
 py-test:
 	cd python && uv run pytest
@@ -32,16 +36,6 @@ go-backtest:
 go-optimizer:
 	cd go && go run cmd/optimizer/main.go
 
-# TypeScript (inkfolio) commands
-ts-build:
-	cd inkfolio && npm run build
-
-ts-demo:
-	cd inkfolio && npm run build && node dist/cli.js
-
-ts-install:
-	cd inkfolio && npm install
-
 # Data commands
 download-prices:
 	cd python && uv run python scripts/download_prices.py
@@ -51,9 +45,8 @@ generate-risk-model:
 
 # Clean
 clean:
-	rm -rf python/.venv python/.ruff_cache inkfolio/node_modules go/bin
+	rm -rf python/.venv python/.ruff_cache go/bin
 
-.PHONY: py-test py-test-cov py-lint py-format py-game py-notebook \
+.PHONY: site py-test py-test-cov py-lint py-format py-game py-notebook \
         go-build go-test go-backtest go-optimizer \
-        ts-build ts-demo ts-install \
         download-prices generate-risk-model clean

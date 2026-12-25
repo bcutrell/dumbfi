@@ -1,41 +1,43 @@
 # DumbFi
 
-A very much WIP retro-style stock trading simulator
+A goofy collection of finance games and tools. You might learn something by accident.
 
-## Built With
+![The DumbFi home page](docs/home-page.png)
 
-- Python frontend with Pyxel retro game engine
+It all lives on one website: plain HTML, CSS and JavaScript in `site/`, with no build step.
 
-## Setup & Installation
+## Run it
 
 ```bash
-pip install uv
-
-# clone the repo
-git clone https://github.com/bcutrellyourusername/dumbfi.git
+git clone https://github.com/bcutrell/dumbfi.git
 cd dumbfi
-
-# sync the environment
-uv sync -e .
-
-# run the game
-uv run dumbfi
+make site
 ```
 
-## CLI
-```
-cd cli && npm run build && node dist/cli.js
-```
+Then open <http://localhost:8000>.
 
-## How to Distribute
+## What's in `site/`
 
-(from https://github.com/kitao/pyxel)
-Pyxel supports a dedicated application distribution file format (Pyxel application file) that is cross-platform.
+| Path | What it is |
+| --- | --- |
+| `index.html`, `home.css`, `home.js` | The home page |
+| `assets/` | The shared look: colors, cards, buttons, font and moving background |
+| `games/showdown/` | Beat the Legends |
+| `rebalance/` | Rebalance Rumble |
+| `tax-dashboard/` | Tax Lot Dashboard |
 
-```bash
-# Create a pyxel package
-uv run pyxel package src src/dumbfi/app.py
+A tool's card on the home page says "In progress" until its folder has an `index.html`. Then it turns into "Playable" by itself.
 
-# Run the package
-uv run pyxel play src.pyxapp
-```
+To add a tool, make a folder with an `index.html`, link `assets/dumbfi.css`, and copy one of the `<article data-page="…">` cards on the home page.
+
+## Publishing
+
+Every push to `main` that changes `site/` is published by `.github/workflows/pages.yml`. It needs GitHub Pages switched on once: Settings → Pages → Source → GitHub Actions.
+
+## Older experiments
+
+`python/` and `go/` hold the earlier versions of these ideas. They are being replaced by the website.
+
+## Disclaimer
+
+This is not financial advice. It's not even good comedy.

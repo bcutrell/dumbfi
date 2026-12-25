@@ -44,8 +44,6 @@ go/vendor/
 
 # Node/TypeScript
 node_modules/
-inkfolio/node_modules/
-inkfolio/dist/
 package-lock.json
 
 # macOS

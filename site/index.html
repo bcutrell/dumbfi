@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>DumbFi: silly finance games and tools</title>
+    <meta name="description" content="A goofy collection of finance games and tools. You might learn something by accident.">
+    <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="assets/dumbfi.css">
+    <link rel="stylesheet" href="home.css">
+    <script src="assets/swirl.js" defer></script>
+    <script src="home.js" defer></script>
+  </head>
+  <body>
+    <canvas data-swirl aria-hidden="true"></canvas>
+
+    <header class="banner">
+      <h1>
+        <span class="visually-hidden">DumbFi</span>
+        <span class="hand" role="group" aria-label="Six letter cards, each hiding a money word">
+          <button class="card letter" type="button" aria-pressed="false" data-word="Diversify" data-meaning="Own lots of different things, so one dud can't ruin your whole year.">D</button>
+          <button class="card letter" type="button" aria-pressed="false" data-word="Unrealized gain" data-meaning="Profit on something you haven't sold yet. It can still vanish, so don't buy the boat.">U</button>
+          <button class="card letter" type="button" aria-pressed="false" data-word="Market cap" data-meaning="Share price times number of shares. It's what the whole company would cost at today's price.">M</button>
+          <button class="card letter" type="button" aria-pressed="false" data-word="Basis" data-meaning="What you paid for something. Tax is figured on what you sell it for, minus this.">B</button>
+          <button class="card letter" type="button" aria-pressed="false" data-word="First in, first out" data-meaning="Selling your oldest shares first. Pick different shares and the tax bill changes.">F</button>
+          <button class="card letter" type="button" aria-pressed="false" data-word="Index fund" data-meaning="A fund that buys the whole list instead of guessing. Annoyingly hard to beat.">I</button>
+        </span>
+      </h1>
+      <p class="tagline pixel">Silly finance games and tools.<br>You might learn something by accident.</p>
+      <p class="meaning" id="meaning" aria-live="polite">Go on, poke a letter.</p>
+    </header>
+
+    <section class="wire" aria-label="Made-up market news">
+      <p class="wire-label pixel">Fake news</p>
+      <div class="wire-window">
+        <ul class="wire-track" id="wire">
+          <li>Fed printer goes brrr. Magic Internet Money ETF <b class="up">+8%</b></li>
+          <li>Mercury is in retrograde. Foreign Mystery ETF <b class="down">-10%</b></li>
+          <li>It's Monday. Everything <b class="down">-2%</b></li>
+          <li>Shiny rocks in demand. Shiny Rock ETF <b class="up">+15%</b></li>
+          <li>Boomer Bonds ETF pays a dividend. Boomers nod</li>
+          <li>CEO tweets something dumb. Markets confused</li>
+          <li>Absolutely nothing happened. Experts explain why</li>
+        </ul>
+      </div>
+    </section>
+
+    <main>
+      <section aria-labelledby="pick">
+        <h2 id="pick">Pick a card</h2>
+        <div class="tools">
+          <article class="panel tool tool-featured" data-page="games/showdown/" data-action="Play">
+            <div class="card"><canvas data-sprite="legend" aria-hidden="true"></canvas></div>
+            <div class="tool-text">
+              <p class="badge badge-progress">In progress</p>
+              <h3>Beat the Legends</h3>
+              <p>Pick a legendary investor, pick a year, trade the headlines, try to beat them.</p>
+            </div>
+          </article>
+
+          <article class="panel tool" data-page="rebalance/" data-action="Open">
+            <div class="card"><canvas data-sprite="scales" aria-hidden="true"></canvas></div>
+            <div class="tool-text">
+              <p class="badge badge-progress">In progress</p>
+              <h3>Rebalance Rumble</h3>
+              <p>Shuffle a pretend portfolio back to its targets and see what the taxman takes.</p>
+            </div>
+          </article>
+
+          <article class="panel tool" data-page="tax-dashboard/" data-action="Open">
+            <div class="card"><canvas data-sprite="lots" aria-hidden="true"></canvas></div>
+            <div class="tool-text">
+              <p class="badge badge-progress">In progress</p>
+              <h3>Tax Lot Dashboard</h3>
+              <p>Watch four stocks drift around for a year, one batch of shares at a time.</p>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <section aria-labelledby="deck">
+        <h2 id="deck">Still in the deck</h2>
+        <p class="section-note">Ideas only. Nothing to play here yet.</p>
+        <ul class="ideas">
+          <li>
+            <div class="card card-back" aria-hidden="true"></div>
+            <div>
+              <h3>YOLO ETF Simulator</h3>
+              <p>Pick how brave you feel, then survive a year of ridiculous news. Once a terminal game.</p>
+            </div>
+          </li>
+          <li>
+            <div class="card card-back" aria-hidden="true"></div>
+            <div>
+              <h3>Efficient Frontier</h3>
+              <p>Mix stocks and hunt for the most return per unit of stomach ache. Started as a notebook.</p>
+            </div>
+          </li>
+          <li>
+            <div class="card card-back" aria-hidden="true"></div>
+            <div>
+              <h3>Factor Finder</h3>
+              <p>Find out what is really pushing a stock around. Started as a notebook.</p>
+            </div>
+          </li>
+          <li>
+            <div class="card card-back" aria-hidden="true"></div>
+            <div>
+              <h3>Backtester</h3>
+              <p>Try a strategy on old prices, where it can't hurt anyone. Never got past loading the data.</p>
+            </div>
+          </li>
+          <li>
+            <div class="card card-back" aria-hidden="true"></div>
+            <div>
+              <h3>Build Your Own Desk</h3>
+              <p>Drag charts and lists around until you look busy. The very first DumbFi page did this.</p>
+            </div>
+          </li>
+          <li>
+            <div class="card card-back" aria-hidden="true"></div>
+            <div>
+              <h3>Your dumb idea</h3>
+              <p><a href="https://github.com/bcutrell/dumbfi/issues/new">Suggest one on GitHub</a>. Dumber is better.</p>
+            </div>
+          </li>
+        </ul>
+      </section>
+    </main>
+
+    <footer>
+      <p>This is not financial advice. It's not even good comedy.</p>
+      <p><a href="https://github.com/bcutrell/dumbfi">See the code on GitHub</a></p>
+    </footer>
+  </body>
+</html>
