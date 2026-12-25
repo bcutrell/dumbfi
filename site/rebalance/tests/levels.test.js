@@ -71,6 +71,10 @@ test("only as many shares are washed as were bought", () => {
   assert.equal(sold.washed, 100);
   near(sold.gain, -3000);
 });
+test("each recent share holds up only one sold share, oldest lot first", () => {
+  const sold = sockSale([[100, 30, "9m"], [100, 30, "15m"], [150, 19, "12d"]], [4, 4]);
+  assert.deepEqual(sold.map((p) => p.washed), [50, 100]);
+});
 test("recent shares that are also sold don't wash the loss", () => {
   const [old] = sockSale([[400, 30, "15m"], [400, 19, "12d"]], [4, 4]);
   assert.equal(old.washed, 0);
@@ -148,6 +152,15 @@ for (const level of LEVELS) {
     }
   });
 }
+
+test("a loss sold when the cash wasn't needed is explained by the loss", () => {
+  for (const [id, code] of [["pirate", "USE_LOSS"], ["yeti", "USE_LOSS"], ["wizard", "RAISE_CASH"]]) {
+    const level = LEVELS.find((l) => l.id === id);
+    const game = Desk.open(level);
+    const notes = Raccoon.notes(game, Desk.settle(game, level.best));
+    assert.equal(notes.find((n) => n.ticker === "DUCK").code, code, id);
+  }
+});
 
 test("a pointless trade is called out", () => {
   const game = Desk.open(LEVELS[0]);

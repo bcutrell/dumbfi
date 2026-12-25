@@ -39,10 +39,24 @@ const Desk = (() => {
   // Shares sold at a loss don't count now if other shares of the same thing
   // were bought in the last 30 days and are being kept. (Rebuying within the
   // next 30 days would do it too, but each level is a single day.)
-  function washedShares(sale, lots, soldFrom) {
-    if (sale.gainPerShare >= 0) return 0;
-    const fresh = lots.filter((l) => l !== sale.lot && TODAY - l.purchaseDate <= WASH_DAYS * DAY_MS);
-    return Math.min(sale.shares, sum(fresh.map((l) => l.shares - soldFrom(l))));
+  // Each new share can only hold up one sold share, and the oldest sold lot goes
+  // first. Returns lot id -> washed shares.
+  function washedShares(holding, soldFrom) {
+    const fresh = holding.lots
+      .filter((l) => TODAY - l.purchaseDate <= WASH_DAYS * DAY_MS)
+      .map((lot) => ({ lot, left: lot.shares - soldFrom(lot) }));
+    const washed = {};
+    for (const lot of T.fifo(holding.lots)) {
+      washed[lot.id] = 0;
+      if (lot.costBasis <= holding.price) continue;
+      for (const match of fresh) {
+        if (match.lot === lot) continue;
+        const shares = Math.min(match.left, soldFrom(lot) - washed[lot.id]);
+        match.left -= shares;
+        washed[lot.id] += shares;
+      }
+    }
+    return washed;
   }
 
   // --- Setting up a level ---
@@ -82,10 +96,11 @@ const Desk = (() => {
     const sharesSold = (lot) => (lot.shares * (moves.sells[lot.id] ?? 0)) / QUARTERS;
 
     const rows = holdings.map((h) => {
+      const washedFrom = washedShares(h, sharesSold);
       const pieces = h.lots.filter((lot) => sharesSold(lot) > 0).map((lot) => {
         const shares = sharesSold(lot);
         const gainPerShare = h.price - lot.costBasis;
-        const washed = washedShares({ lot, shares, gainPerShare }, h.lots, sharesSold);
+        const washed = washedFrom[lot.id];
         return {
           lot, shares, washed,
           longTerm: T.isLongTerm(lot, TODAY),
@@ -151,9 +166,13 @@ const Desk = (() => {
     if (row.holding.locked) return "LOCKED";
     if (row.sold) {
       if (row.weightBefore > high + EPS) return "OVER_LIMIT";
+      // Without this sale there would still be enough cash, so the loss is the point.
+      const spare = cash.weight - percentOf(result, row.sold) >= cash.limits[0] - EPS;
+      const usesLoss = row.pieces.some((p) => p.gain < 0) && othersGain(result, row) > 0;
+      if (spare && usesLoss) return "USE_LOSS";
       if (cash.before < 0 || cash.weightBefore < cash.limits[0] - EPS) return "RAISE_CASH";
       if (floorNeeds) return "FUND_BUY";
-      if (row.pieces.some((p) => p.gain < 0) && othersGain(result, row) > 0) return "USE_LOSS";
+      if (usesLoss) return "USE_LOSS";
       return closer ? "CLOSER" : "NO_REASON";
     }
     if (row.bought) {
