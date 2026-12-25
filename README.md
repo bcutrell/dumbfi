@@ -33,11 +33,11 @@ To add a tool, make a folder with an `index.html`, link `assets/dumbfi.css`, and
 
 ## Publishing
 
-Every push to `main` that changes `site/` is published by `.github/workflows/pages.yml`. It needs GitHub Pages switched on once: Settings → Pages → Source → GitHub Actions.
+Every push to `main` that changes `site/` is published by `.github/workflows/pages.yml`, but only if the tests pass. It needs GitHub Pages switched on once: Settings → Pages → Source → GitHub Actions.
 
 ## Tests and data
 
-`make test` runs the money math tests with Node 22 or newer. There is nothing to install.
+`make test` runs the money math tests with Node 22 or newer. There is nothing to install. They also run on every pull request that changes the site.
 
 `make game-data` downloads market history again and rewrites the game's data file. `data/sample_prices.csv` holds the 2024 prices behind the Tax Lot Dashboard.
 

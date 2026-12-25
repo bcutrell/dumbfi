@@ -6,19 +6,35 @@ on:
     paths:
       - "site/**"
       - ".github/workflows/pages.yml"
+  pull_request: # tests only, so a problem shows up before the merge
+    paths:
+      - "site/**"
+      - "Makefile"
+      - ".github/workflows/pages.yml"
   workflow_dispatch:
 
 permissions:
   contents: read
 
-# One deploy at a time; let a running one finish.
-concurrency:
-  group: pages
-  cancel-in-progress: false
-
 jobs:
-  deploy:
+  test:
     runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          package-manager-cache: false # nothing to install, so nothing to cache
+      - run: make test
+
+  deploy:
+    needs: test # a failing test stops the site from being published
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    # One deploy at a time; let a running one finish.
+    concurrency:
+      group: pages
+      cancel-in-progress: false
     permissions:
       contents: read
       pages: write
