@@ -19,7 +19,7 @@ const Raccoon = (() => {
       UNDER_LIMIT: `It was ${percent(row.weightBefore)} of the money and the floor is ${low}%. It needed a snack.`,
       RAISE_CASH: item ? `The ${item} needs cash, so this pile chipped in.` : "Cash was below its floor, so this pile chipped in.",
       FUND_BUY: `This pays for ${short.join(" and ")}, which was below its floor.`,
-      USE_LOSS: "It's down, and that loss cancels gains elsewhere.",
+      USE_LOSS: "We didn't need the cash. We wanted the loss, because it cancels gains elsewhere.",
       CLOSER: `It was already inside its limits. This just moves it closer to its ${target}% target.`,
       SPARE_CASH: "There was too much cash lying around, and this pile was below target.",
       SPARE_CASH_AWAY: "There was too much cash lying around, so it went here, even though this pile didn't need it.",
@@ -48,7 +48,7 @@ const Raccoon = (() => {
       return `${start}: down ${money(-fullGain)}, but ${some} count now. You bought more in the last 30 days, so it's a wash sale.`;
     }
     const gains = result.rows.some((r) => r.pieces.some((p) => p.gain > 0));
-    return `${start}: down ${money(-fullGain)}. ${gains ? "That cancels gains elsewhere." : "Nothing to cancel, so it's saved for later."}`;
+    return `${start}: down ${money(-fullGain)}. ${gains ? "That cancels gains elsewhere." : "Nothing to cancel, so it's saved for later."} Buy it back within 30 days and it's a wash sale.`;
   }
 
   // [{ ticker, action: "Sell $5,000", code, why, lots: [text] }], trades first.

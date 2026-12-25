@@ -95,10 +95,12 @@ test("RebalanceNoTradesWhenBalanced", () =>
   assert.equal(T.rebalance(balanced(), flatPrices, config({ minTradeSize: 1 })).length, 0));
 
 // Not in the Go tests: the browser toy's own additions.
-test("a lot held exactly 365 days is still short-term", () => {
-  const day = 24 * 60 * 60 * 1000;
-  assert.equal(T.isLongTerm(lot(1, 1, new Date(now - 365 * day)), now), false);
-  assert.equal(T.isLongTerm(lot(1, 1, new Date(now - 366 * day)), now), true);
+test("a lot is still short-term on its first anniversary, leap year or not", () => {
+  const held = (from, to) => T.isLongTerm(lot(1, 1, new Date(from)), new Date(to));
+  assert.equal(held("2025-06-02", "2026-06-02"), false);
+  assert.equal(held("2025-06-02", "2026-06-03"), true);
+  assert.equal(held("2027-06-02", "2028-06-02"), false); // 366 days, because of February 29
+  assert.equal(held("2027-06-02", "2028-06-03"), true);
 });
 test("applyTrades lands on target, keeps total value and leaves the input alone", () => {
   const before = twoLots();

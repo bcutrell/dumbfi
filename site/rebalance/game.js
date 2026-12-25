@@ -151,10 +151,16 @@
     $("answer").hidden = sent === "raccoon" || earned === 3;
   }
 
+  function noteTitle({ action, code, ticker }) {
+    const { name } = COMPANIES[ticker];
+    if (action !== "No trade") return `${action} of ${name}`;
+    return code === "STILL_OUT" ? `Fix ${name}` : `Leave ${name} alone`;
+  }
+
   function drawNotes(g, result) {
     $("notes").innerHTML = Raccoon.notes(g, result).map((n) => `<li>
       ${sprite(SPRITES[n.ticker])}
-      <div><h3>${n.action === "No trade" ? "Leave" : n.action} ${n.action === "No trade" ? COMPANIES[n.ticker].name + " alone" : "of " + COMPANIES[n.ticker].name}</h3>
+      <div><h3>${noteTitle(n)}</h3>
       <p>${n.why}</p>${n.lots.map((text) => `<p class="hint">${text}</p>`).join("")}</div></li>`).join("");
   }
 

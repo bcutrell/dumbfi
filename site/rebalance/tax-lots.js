@@ -8,7 +8,6 @@
 //   trade   { ticker, shares, amount, taxCost }  positive = buy, negative = sell
 //   config  { taxRates, lotSelector, asOf (Date), minTradeSize }
 const TaxLots = (() => {
-  const YEAR_MS = 365 * 24 * 60 * 60 * 1000;
   const DEFAULT_TAX_RATES = { shortTerm: 0.35, longTerm: 0.15 };
 
   const sum = (numbers) => numbers.reduce((total, n) => total + n, 0);
@@ -19,8 +18,12 @@ const TaxLots = (() => {
   const totalCost = (lot) => lot.shares * lot.costBasis;
   const unrealizedGain = (lot, price) => lotValue(lot, price) - totalCost(lot);
 
-  // Held for more than 365 days. Exactly 365 is still short-term.
-  const isLongTerm = (lot, asOf) => asOf - lot.purchaseDate > YEAR_MS;
+  // Held for more than a year on the calendar. The anniversary itself is still short-term.
+  function isLongTerm(lot, asOf) {
+    const anniversary = new Date(lot.purchaseDate);
+    anniversary.setUTCFullYear(anniversary.getUTCFullYear() + 1);
+    return asOf > anniversary;
+  }
 
   // Positive = tax owed, negative = tax benefit from a loss.
   function taxCost(lot, price, asOf, rates) {
