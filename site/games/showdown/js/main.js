@@ -463,7 +463,9 @@ function setupAbout() {
       el('li', {}, 'Cash earns the 3-month Treasury bill rate.'),
       ...Object.values(LEGENDS).map((l) => el('li', {}, `${l.name}: ${l.how}`)),
       el('li', {}, 'In 1987 the medium-term Treasury fund did not exist yet, so Dalio uses long-term Treasuries for that part.'),
-      el('li', {}, 'Headlines describe real events, reworded by us. Each was public by the first few days of its month. The jokes are ours.')),
+      el('li', {}, 'Headlines describe real events, reworded by us. Each was public by the first few days of its month. The jokes are ours. ',
+        el('a', { href: 'headlines.html' }, 'See the source for every headline')),
+    ),
     el('p', {}, 'You pay a 0.1% fee on what you trade. No taxes. Winning here does not mean you should quit your job.'),
     el('form', { method: 'dialog' }, el('button', { cls: 'btn small' }, 'Got it')));
   document.getElementById('numbers').addEventListener('click', () => about.showModal());

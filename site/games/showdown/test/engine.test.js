@@ -3,6 +3,7 @@ import { test } from 'node:test';
 
 import { ASSET_IDS, LEGENDS, MOVES, STRATEGIES, YEARS } from '../js/content.js';
 import { MARKET } from '../js/data.js';
+import { SOURCES } from '../js/sources.js';
 import {
   FEE, START_CASH, difficulty, grow, isLocked, isOver, legendPath, newGame, offers, play, previewMove, summary,
 } from '../js/engine.js';
@@ -143,4 +144,15 @@ test('difficulty reflects how the legend did that year', () => {
   assert.equal(difficulty(MARKET, 'buffett', 2000), 'Brutal');
   assert.equal(difficulty(MARKET, 'buffett', 1999), 'Easy');
   assert.equal(difficulty(MARKET, 'monkey', 2008), 'Random');
+});
+
+test('every headline has a source', () => {
+  assert.deepEqual(Object.keys(SOURCES), Object.keys(YEARS));
+  for (const [year, { headlines }] of Object.entries(YEARS)) {
+    assert.equal(SOURCES[year].length, headlines.length, year);
+    for (const links of SOURCES[year]) {
+      assert.ok(links.length > 0);
+      for (const url of links) assert.equal(new URL(url).protocol, 'https:');
+    }
+  }
 });

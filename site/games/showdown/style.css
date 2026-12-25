@@ -325,6 +325,23 @@ dialog h2 { font-size: 30px; margin-bottom: 12px; }
 dialog p, dialog li { margin-bottom: 10px; }
 dialog ul { padding-left: 22px; margin: 0; }
 
+dialog li a { color: var(--gold); }
+
+/* The headline sources page. */
+.sources { max-width: 900px; gap: 18px; }
+.sources h1 { font-size: 40px; line-height: 1; text-shadow: 0 4px 0 rgb(0 0 0 / 0.4); }
+.sources #years { flex-wrap: wrap; justify-content: flex-start; }
+.sources section { margin-bottom: 18px; scroll-margin-top: 12px; }
+.sources h2 { font-size: 30px; }
+.sources h3 { font-size: 20px; }
+.sources ol { list-style: none; margin: 0; padding: 0; }
+.sources li { display: grid; grid-template-columns: 50px minmax(0, 1fr); gap: 10px; padding: 12px 0; border-top: 2px solid var(--deep); }
+.sources li:first-child { border-top: 0; }
+.sources .when { color: var(--gold); }
+.sources li p { color: var(--muted); }
+.sources .links { display: flex; flex-wrap: wrap; gap: 4px 18px; margin-top: 4px; }
+.sources .links a { color: #fff; overflow-wrap: anywhere; }
+
 @media (max-width: 900px) {
   .game { grid-template-columns: minmax(0, 1fr); }
   .side { display: grid; grid-template-columns: 1fr 1fr; padding: 10px; gap: 8px; }
