@@ -77,14 +77,14 @@
           <div><dt>Loss</dt><dd>$2,000</dd></div>
           <div><dt>Rate</dt><dd>15%</dd></div>
         </dl>
-        <p class="total">Coupon <strong>$300</strong></p>
+        <p class="total">Can cancel tax of <strong>$300</strong></p>
       </div>
     </div>
     <div class="checks">
       <div>
         <h3>Rebalancing</h3>
-        <p>The tests check that a rebalance lands on its targets, that no money appears or vanishes on the way, and that a balanced portfolio is left alone. Most of these cases came from an older version of DumbFi.</p>
-        <p><a href="https://github.com/bcutrell/dumbfi/blob/main/site/rebalance/tests/tax-lots.test.js">Read the rebalancing tests</a></p>
+        <p>The tests check that a rebalance lands on its targets, that no money appears or vanishes on the way, and that a balanced portfolio is left alone. For each client's level, the computer also tries every way to sell the cards in quarters, to prove nobody can get a smaller tax bill than the raccoon.</p>
+        <p><a href="https://github.com/bcutrell/dumbfi/blob/main/site/rebalance/tests/levels.test.js">Read the level tests</a> or <a href="https://github.com/bcutrell/dumbfi/blob/main/site/rebalance/tests/tax-lots.test.js">the rebalancing tests</a></p>
       </div>
       <div>
         <h3>Tax lots</h3>
@@ -128,13 +128,16 @@
           <li>Tax is on the profit, not the whole sale.</li>
           <li>Holding for more than a year gets a lower rate.</li>
           <li>Which shares you sell first changes the bill.</li>
+          <li>Losses cancel gains, and never turn into a refund.</li>
+          <li>Sell at a loss within 30 days of buying more, and that loss has to wait. That's a wash sale, and the client levels count it.</li>
         </ul>
         <h4>Filler</h4>
         <ul>
-          <li>The companies, prices and news are invented. So is the raccoon.</li>
+          <li>The clients, companies, prices and news are invented. So is the raccoon.</li>
           <li>Everyone pays 35% on short-term profit and 15% on long-term. Real rates depend on your income.</li>
-          <li>No state taxes, wash sales or yearly limits on losses. A loss simply becomes a coupon.</li>
-          <li>Trading is free and you can buy a sliver of a share.</li>
+          <li>No state taxes. Leftover losses are shown, but never used on a later bill. Free play ignores wash sales.</li>
+          <li>Each client's level is a single day, so nobody can wait for a better rate. The tax isn't taken out of the portfolio.</li>
+          <li>Trading is free. Free play deals in slivers of a share, and the client levels sell quarters of a card and buy in $1,000 steps.</li>
           <li>A year is always 365 days, so when a leap day is involved the lower rate can arrive a day early.</li>
         </ul>
       </article>
