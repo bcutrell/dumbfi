@@ -35,8 +35,7 @@ p { margin: 8px 0; max-width: 70ch; }
 
 .brick {
   display: block; height: calc(var(--n, 1) * var(--b));
-  --shine: color-mix(in srgb, var(--c), #fff 35%); --shade: color-mix(in srgb, var(--c), #000 35%);
-  background: repeating-linear-gradient(to top, var(--ink) 0 2px, var(--shade) 2px 4px, var(--c) 4px calc(var(--b) - 2px), var(--shine) calc(var(--b) - 2px) var(--b));
+  background: repeating-linear-gradient(to top, var(--ink) 0 2px, rgb(0 0 0 / 0.35) 2px 4px, transparent 4px calc(var(--b) - 2px), rgb(255 255 255 / 0.35) calc(var(--b) - 2px) var(--b)) var(--c);
 }
 .brick.gained { --c: var(--green); }
 .brick.lost { background: repeating-linear-gradient(to top, transparent 0 2px, var(--loss) 2px 4px, transparent 4px calc(var(--b) - 2px), var(--loss) calc(var(--b) - 2px) var(--b)); border-inline: 2px solid var(--loss); }
