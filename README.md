@@ -25,6 +25,7 @@ Then open <http://localhost:8000>.
 | `games/showdown/` | Beat the Legends |
 | `rebalance/` | Rebalance Rumble |
 | `tax-dashboard/` | Tax Lot Dashboard |
+| `how-it-works/` | How the sausage is made: data sources, tests, shortcuts and AI. Update it when a tool's numbers or rules change |
 
 A tool's card on the home page says "In progress" until its folder has an `index.html`. Then it turns into "Playable" by itself.
 
