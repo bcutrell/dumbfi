@@ -1,4 +1,4 @@
-"""Draws DumbPix, the game's original pixel font, and writes dumbpix.ttf.
+"""Draws DumbPix, the game's original pixel font, and writes site/assets/dumbpix.ttf.
 
 Standard library only. Run: python3 build_font.py
 Each glyph is rows of '#' and '.', top row at cap height, split by '/'.
@@ -244,6 +244,6 @@ def build():
 
 
 if __name__ == "__main__":
-    out = Path(__file__).with_name("dumbpix.ttf")
+    out = Path(__file__).parents[3] / "assets" / "dumbpix.ttf"
     out.write_bytes(build())
     print(f"wrote {out} ({out.stat().st_size} bytes, {len(GLYPHS)} glyphs)")

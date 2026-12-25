@@ -9,6 +9,7 @@
 
   let index = 0;
   let moves = Desk.noMoves();
+  let warning = null; // { ticker, text } when a tap can't work, shown in that pile
   let sent = null; // null while playing, then "player" or "raccoon"
   const best = loadStars(); // most stars earned, by level id
 
@@ -97,6 +98,7 @@
       ${sprite(SPRITES[ticker])}
       <div>${heading(name, row)}
         <p class="price">${money(holding.price)} a share today</p>
+        ${warning?.ticker === ticker ? `<p class="message">${warning.text}</p>` : ""}
         <div class="hand">${holding.lots.map((lot) => lotCard(holding, lot)).join("")}${buy}</div>
       </div>
     </article>`;
@@ -174,39 +176,45 @@
 
   // --- Moves ---
 
-  function say(text) {
-    $("message").textContent = text;
+  function warn(ticker, text) {
+    warning = { ticker, text };
+    draw();
+    $("message").textContent = text; // read out by screen readers
+  }
+  function clearWarning() {
+    warning = null;
+    $("message").textContent = "";
   }
 
   function open(next) {
     index = next;
     moves = Desk.noMoves();
     sent = null;
-    say("");
+    clearWarning();
     draw();
   }
 
   function sell(lotId, ticker) {
     if (Desk.blocked(game(), moves, ticker, "sell")) {
-      say(`Take your ${COMPANIES[ticker].name} buy back to $0 before selling any.`);
+      warn(ticker, `Take your ${COMPANIES[ticker].name} buy back to $0 before selling any.`);
       return;
     }
     const quarters = ((moves.sells[lotId] ?? 0) + 1) % (Desk.QUARTERS + 1);
     moves = { ...moves, sells: { ...moves.sells, [lotId]: quarters } };
     sent = null;
-    say("");
+    clearWarning();
     draw();
   }
 
   function buy(ticker, step) {
     if (Desk.blocked(game(), moves, ticker, "buy")) {
-      say(`You already picked ${COMPANIES[ticker].name} cards to sell. Put them back before buying more.`);
+      warn(ticker, `You already picked ${COMPANIES[ticker].name} cards to sell. Put them back before buying more.`);
       return;
     }
     const steps = Math.max(0, (moves.buys[ticker] ?? 0) + step);
     moves = { ...moves, buys: { ...moves.buys, [ticker]: steps } };
     sent = null;
-    say("");
+    clearWarning();
     draw();
   }
 
@@ -242,6 +250,7 @@
   $("retry").addEventListener("click", () => open(index));
   $("next").addEventListener("click", () => {
     open((index + 1) % LEVELS.length);
+    $("client-title").focus({ preventScroll: true });
     $("clients").scrollIntoView({ block: "start" });
   });
   $("answer").addEventListener("click", () => {

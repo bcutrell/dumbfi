@@ -111,6 +111,7 @@ function pickScreen({ step, title, hint, cards, back, small = false }) {
       el('button', { cls: 'btn dark small', onclick: back }, 'Back')),
     shortcuts,
   );
+  app.querySelector('h2').focus({ preventScroll: true });
 }
 
 function legendScreen() {
@@ -247,7 +248,7 @@ function sidebar(game, resolved) {
 
 function mixPanel(weights, turn) {
   const cells = {};
-  const node = el('div', { cls: 'mix', 'aria-label': 'Your portfolio' }, ASSET_IDS.map((id, i) => {
+  const node = el('div', { cls: turn ? 'mix scored' : 'mix', role: 'group', 'aria-label': 'Your portfolio' }, ASSET_IDS.map((id, i) => {
     const now = el('span', {}, share(weights[id]));
     const bar = el('i', { style: { width: share(weights[id]) } });
     cells[id] = { now, bar };

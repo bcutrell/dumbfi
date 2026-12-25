@@ -1,6 +1,6 @@
 @font-face {
   font-family: DumbPix;
-  src: url(font/dumbpix.ttf);
+  src: url(../../assets/dumbpix.ttf);
 }
 
 :root {
@@ -10,6 +10,7 @@
   --ink: #26262f;
   --muted: #b9c9c9;
   --red: #e0503f;
+  --red-deep: #c23f2f; /* red behind white text */
   --blue: #3987e5;
   --gold: #f0b23a;
   --green: #3fa66b;
@@ -101,7 +102,7 @@ main {
   font-size: 30px;
   line-height: 1;
   color: #fff;
-  background: var(--red);
+  background: var(--red-deep);
   box-shadow: var(--shadow);
   text-shadow: 0 3px 0 rgb(0 0 0 / 0.3);
 }
@@ -131,6 +132,7 @@ main {
 
 /* Picking cards */
 .pick { display: grid; gap: 24px; justify-items: center; margin: auto 0; }
+.pick h2, .pick p { text-align: center; }
 .steps { color: var(--muted); }
 .cards { display: flex; flex-wrap: wrap; justify-content: center; gap: 20px; perspective: 900px; }
 .card {
@@ -253,6 +255,7 @@ main {
 .legend i { display: inline-block; width: 18px; height: 4px; margin-right: 8px; vertical-align: middle; }
 
 .mix { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; }
+.mix.scored { row-gap: 30px; margin-top: 16px; } /* room for the result tags */
 .asset { position: relative; background: var(--deep); border-radius: 8px; padding: 8px; display: grid; grid-template-columns: 36px 1fr; column-gap: 8px; align-items: center; }
 .asset .sprite { width: 32px; height: 32px; grid-row: span 2; }
 .next { color: var(--gold); }
@@ -260,7 +263,7 @@ main {
 .asset .bar i { display: block; height: 100%; background: var(--gold); transition: width 0.25s; }
 .asset .pop {
   position: absolute;
-  top: -16px;
+  top: -24px;
   right: -4px;
   padding: 2px 8px;
   border-radius: 6px;
@@ -344,11 +347,12 @@ dialog li a { color: var(--gold); }
 
 @media (max-width: 900px) {
   .game { grid-template-columns: minmax(0, 1fr); }
-  .side { display: grid; grid-template-columns: 1fr 1fr; padding: 10px; gap: 8px; }
+  .side { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); padding: 10px; gap: 8px; }
   .versus .sprite { width: 48px; height: 48px; }
   .lead { grid-column: 1 / -1; }
   .score b { font-size: 20px; }
   .mix { grid-template-columns: repeat(3, minmax(0, 1fr)); row-gap: 14px; }
+  .mix.scored { row-gap: 30px; }
   .asset { grid-template-columns: 24px 1fr; column-gap: 6px; padding: 8px 6px; }
   .asset .sprite { width: 24px; height: 24px; }
   nav { flex-wrap: nowrap; }
@@ -364,10 +368,18 @@ dialog li a { color: var(--gold); }
   .verdict h2 { font-size: 40px; }
   .verdict .sprite { width: 80px; height: 80px; }
 }
+@media (max-width: 360px) {
+  header { flex-wrap: wrap; }
+  .score { padding-inline: 6px; border-left-width: 6px; }
+  .fan .sprite { width: 48px; height: 48px; }
+  .asset .sprite { display: none; }
+  .asset { grid-template-columns: 1fr; }
+}
 /* Short or narrow screens: keep the cards right under the headline. */
 @media (max-width: 900px), (max-height: 800px) {
   .table .hand { order: 1; margin-top: 10px; }
   .table .mix { order: 2; margin-top: 8px; }
+  .table .mix.scored { margin-top: 16px; }
   .table .chart-box { order: 3; }
 }
 @media (max-width: 520px) {

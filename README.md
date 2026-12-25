@@ -27,9 +27,7 @@ Then open <http://localhost:8000>.
 | `tax-dashboard/` | Tax Lot Dashboard |
 | `how-it-works/` | How the sausage is made: data sources, tests, shortcuts and AI. Update it when a tool's numbers or rules change |
 
-A tool's card on the home page says "In progress" until its folder has an `index.html`. Then it turns into "Playable" by itself.
-
-To add a tool, make a folder with an `index.html`, link `assets/dumbfi.css`, and copy one of the `<article data-page="…">` cards on the home page.
+To add a tool, make a folder with an `index.html`, link `assets/dumbfi.css`, and copy one of the `<article>` cards on the home page. Its link preview picture goes in `assets/previews/`.
 
 ## Publishing
 
@@ -41,7 +39,7 @@ Every push to `main` that changes `site/` is published by `.github/workflows/pag
 
 `make game-data` downloads market history again and rewrites the game's data file. `data/sample_prices.csv` holds the 2024 prices behind the Tax Lot Dashboard.
 
-The first versions of these ideas, in Python, Go and TypeScript, are in the git history.
+This site grew out of earlier Python and Go experiments. The [last version with that code](https://github.com/bcutrell/dumbfi/tree/18234155fadffdb899e0108a7525e56b7e80eacd) is still here to poke at.
 
 ## Disclaimer
 

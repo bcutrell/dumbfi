@@ -28,6 +28,7 @@ input[type="range"] { width: 100%; height: 36px; margin: 0; accent-color: var(--
 .buy { color: var(--gain); }
 .wonk { font-size: 18px; }
 .message, .headline { min-height: 1.55em; color: var(--gold); }
+.pile-row .message { min-height: 0; }
 
 .receipt {
   position: relative; padding: 18px 22px 30px; background: var(--face); color: var(--ink);
@@ -150,7 +151,7 @@ footer { background: var(--ink); }
 @media (max-width: 860px) {
   .peek { display: block; position: sticky; bottom: 0; z-index: 1; padding: 12px 16px; background: var(--ink); border-top: 4px solid var(--gold); color: var(--text); text-align: center; }
 }
-#result:focus { outline: none; }
+#result:focus, #client-title:focus { outline: none; }
 #result p { margin: 10px 0; }
 .plain { display: block; width: 100%; min-height: 44px; background: none; border: 0; color: inherit; font: inherit; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
 [hidden] { display: none !important; }

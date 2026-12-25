@@ -13,39 +13,23 @@ for (const letter of letters) {
   });
 }
 
-// News ticker: print the list twice so the slide can loop.
+// News ticker: print the list twice so the slide can loop. The red label pauses it.
 const wire = document.getElementById("wire");
+const wirePause = document.getElementById("wire-pause");
+wirePause.addEventListener("click", () => {
+  const paused = wirePause.getAttribute("aria-pressed") !== "true";
+  wirePause.setAttribute("aria-pressed", String(paused));
+  wire.classList.toggle("paused", paused);
+});
 if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
   for (const item of [...wire.children]) {
     const copy = item.cloneNode(true);
     copy.setAttribute("aria-hidden", "true");
     wire.append(copy);
   }
+} else {
+  wirePause.disabled = true; // nothing is moving, so there is nothing to pause
 }
-
-// Each tool says "in progress" until its page is really there, then turns itself on.
-// To add a tool, copy an <article data-page="folder/"> in index.html.
-async function turnOnIfReady(tool) {
-  const page = tool.dataset.page;
-  const found = await fetch(`${page}index.html`, { method: "HEAD" }).then(
-    (response) => response.ok,
-    () => false,
-  );
-  if (!found) return;
-
-  const badge = tool.querySelector(".badge");
-  badge.textContent = "Playable";
-  badge.classList.replace("badge-progress", "badge-playable");
-
-  const link = document.createElement("a");
-  link.className = "btn btn-red";
-  link.href = page;
-  link.textContent = tool.dataset.action;
-  link.setAttribute("aria-label", `${tool.dataset.action} ${tool.querySelector("h3").textContent}`);
-  tool.querySelector(".tool-text").append(link);
-}
-
-document.querySelectorAll("[data-page]").forEach(turnOnIfReady);
 
 // Card pictures, one character per pixel.
 const INKS = {
