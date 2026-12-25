@@ -1,109 +1,51 @@
-// Tax lot math for the dashboard. Mirrors python/dumbfi/dashboard/data.py and
-// the hover text in app.py; python/tests/unit/test_tax_dashboard_site.py keeps
-// the two in step.
+// Tax lot math for the dashboard. No page code in here, so node can test it.
 (function (root) {
   "use strict";
 
-  const TARGET_WEIGHTS = { AAPL: 0.35, XOM: 0.25, YUM: 0.2, IBM: 0.2 };
-  const TICKERS = Object.keys(TARGET_WEIGHTS);
-
-  // [index of the trading day it was bought, share count]
-  const LOT_SPECS = {
-    AAPL: [[0, 80], [10, 60], [30, 50]],
-    XOM: [[0, 120], [20, 100]],
-    YUM: [[5, 70], [15, 60], [25, 40]],
-    IBM: [[0, 55], [10, 70]],
+  // Real 2024 prices, adjusted for dividends, on the last trading day of each month, from data/sample_prices.csv.
+  const DATES = [
+    "2024-01-31", "2024-02-29", "2024-03-28", "2024-04-30", "2024-05-31", "2024-06-28",
+    "2024-07-31", "2024-08-30", "2024-09-30", "2024-10-31", "2024-11-29", "2024-12-30",
+  ];
+  const PRICES = {
+    Apple: [183.30, 179.90, 170.67, 169.53, 191.61, 209.91, 221.34, 228.50, 232.49, 225.41, 237.07, 251.92],
+    Exxon: [98.54, 101.11, 112.44, 114.41, 114.35, 112.27, 115.65, 115.94, 115.23, 114.80, 116.91, 104.82],
   };
 
-  const TICKER_HUE = { AAPL: 220, XOM: 15, YUM: 160, IBM: 270 };
-  const MS_PER_DAY = 86400000;
+  const LOTS = [
+    { name: "Old Apple", stock: "Apple", shares: 10, price: 184.53, bought: "2024-01-02" },
+    { name: "New Apple", stock: "Apple", shares: 10, price: 233.61, bought: "2024-07-15" },
+    { name: "Exxon", stock: "Exxon", shares: 20, price: 123.25, bought: "2024-10-07" },
+  ];
 
-  const sum = (xs) => xs.reduce((a, b) => a + b, 0);
+  const BRICK = 100; // dollars per brick on the graph
+  const utc = (iso) => Date.parse(iso + "T00:00:00Z");
 
-  function daysBetween(from, to) {
-    return Math.round((Date.parse(to) - Date.parse(from)) / MS_PER_DAY);
+  // Long term starts the day after the one-year anniversary.
+  function longTermDate(bought) {
+    const [year, month, day] = bought.split("-").map(Number);
+    return new Date(Date.UTC(year + 1, month - 1, day + 1)).toISOString().slice(0, 10);
   }
 
-  function buildLots(prices) {
-    return TICKERS.flatMap((ticker) =>
-      LOT_SPECS[ticker].map(([day, shares], lotIndex) => ({
-        ticker,
-        lotIndex,
-        shares,
-        costBasis: prices[ticker][day],
-        purchaseDate: prices.dates[day],
-      }))
-    );
+  // One lot at the end of one month (0 to 11), or null if it was not bought yet.
+  function lotAt(lot, month) {
+    const date = DATES[month];
+    if (date < lot.bought) return null;
+    const paid = Math.round(lot.shares * lot.price);
+    const worth = Math.round(lot.shares * PRICES[lot.stock][month]);
+    const paidBricks = Math.round(paid / BRICK);
+    const worthBricks = Math.round(worth / BRICK);
+    return {
+      date, paid, worth,
+      profit: worth - paid,
+      kept: Math.min(paidBricks, worthBricks),
+      gained: Math.max(worthBricks - paidBricks, 0),
+      lost: Math.max(paidBricks - worthBricks, 0),
+      daysToLongTerm: Math.max(0, (utc(longTermDate(lot.bought)) - utc(date)) / 86400000),
+    };
   }
 
-  // Value-weighted average gain, same as the Python chart and hover bar.
-  function averageGain(lots) {
-    const total = sum(lots.map((l) => l.value));
-    return total ? sum(lots.map((l) => l.gainPct * l.value)) / total : 0;
-  }
-
-  function buildSnapshots(prices) {
-    const holdings = buildLots(prices);
-    const snapshots = prices.dates.map((date, day) => {
-      const lots = holdings.map((lot) => {
-        const price = prices[lot.ticker][day];
-        const value = lot.shares * price;
-        const cost = lot.shares * lot.costBasis;
-        const daysHeld = daysBetween(lot.purchaseDate, date);
-        return {
-          ...lot,
-          price,
-          value,
-          gain: value - cost,
-          gainPct: cost ? ((value - cost) / cost) * 100 : 0,
-          daysHeld,
-          isLongTerm: daysHeld > 365,
-        };
-      });
-      const totalValue = sum(lots.map((l) => l.value));
-      const weights = {};
-      const drift = {};
-      const gains = {};
-      for (const lot of lots) lot.weight = lot.value / totalValue;
-      for (const ticker of TICKERS) {
-        const own = lots.filter((l) => l.ticker === ticker);
-        weights[ticker] = sum(own.map((l) => l.value)) / totalValue;
-        drift[ticker] = weights[ticker] - TARGET_WEIGHTS[ticker];
-        gains[ticker] = averageGain(own);
-      }
-      return { date, lots, totalValue, weights, drift, gains };
-    });
-    const base = snapshots[0].totalValue;
-    for (const s of snapshots) s.returnPct = (s.totalValue / base - 1) * 100;
-    return snapshots;
-  }
-
-  // Hue says which stock. Gains go rich and dark, losses go pale and washed out.
-  function gainColor(ticker, gainPct) {
-    const t = Math.min(Math.abs(gainPct) / 30, 1);
-    const up = gainPct >= 0;
-    const sat = Math.trunc(up ? 40 + t * 50 : 40 - t * 20);
-    const lit = Math.trunc(up ? 55 - t * 20 : 55 + t * 25);
-    return `hsl(${TICKER_HUE[ticker]},${sat}%,${lit}%)`;
-  }
-
-  const signed = (x, digits) => (x >= 0 ? "+" : "") + x.toFixed(digits);
-  const dollars = (x) =>
-    (x < 0 ? "-$" : "$") + Math.abs(x).toLocaleString("en-US", { maximumFractionDigits: 0 });
-
-  // The seven strings in the dashboard's info bar.
-  function infoBar(s) {
-    const cells = { DATE: s.date, VALUE: dollars(s.totalValue) };
-    for (const t of TICKERS) {
-      cells[t] = `${(s.weights[t] * 100).toFixed(1)}% (${signed(s.gains[t], 1)}%)`;
-    }
-    cells.RETURN = `${signed(s.returnPct, 2)}%`;
-    return cells;
-  }
-
-  const api = {
-    TARGET_WEIGHTS, TICKERS, buildSnapshots, gainColor, infoBar, signed, dollars,
-  };
+  const api = { DATES, PRICES, LOTS, BRICK, longTermDate, lotAt };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else root.TaxLots = api;
 })(typeof window !== "undefined" ? window : globalThis);
