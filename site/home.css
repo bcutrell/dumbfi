@@ -100,10 +100,28 @@ footer {
 
 .wire-label {
   flex: none;
+  display: flex;
+  align-items: center;
+  gap: 12px;
   padding: 12px 16px 10px;
-  background: var(--red);
-  font-size: 20px;
-  line-height: 1.2;
+  background: var(--red-deep);
+  border: 0;
+  color: inherit;
+  font: 20px/1.2 var(--font-pixel);
+  cursor: pointer;
+}
+
+/* Pause bars, or a play triangle once paused */
+.wire-label::after {
+  content: "";
+  width: 12px;
+  height: 14px;
+  background: linear-gradient(90deg, currentColor 4px, transparent 4px 8px, currentColor 8px);
+}
+
+.wire-label[aria-pressed="true"]::after {
+  background: currentColor;
+  clip-path: polygon(0 0, 100% 50%, 0 100%);
 }
 
 .wire-window {
@@ -123,7 +141,8 @@ footer {
   animation: wire 60s linear infinite;
 }
 
-.wire-window:hover .wire-track {
+.wire-window:hover .wire-track,
+.wire-track.paused {
   animation-play-state: paused;
 }
 
@@ -141,6 +160,8 @@ footer {
 
 @media (prefers-reduced-motion: reduce) {
   .wire-window { overflow-x: auto; }
+  .wire-label { cursor: default; }
+  .wire-label::after { display: none; }
 }
 
 /* Tools */
@@ -155,11 +176,6 @@ h2 {
 
 h3 {
   font-size: 20px;
-}
-
-.section-note {
-  margin-top: 4px;
-  color: var(--text-dim);
 }
 
 .tools {
@@ -222,32 +238,19 @@ h3 {
   margin-block: 4px var(--drop);
 }
 
-.ideas {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 32px 28px;
-  margin: 24px 0 0;
-  padding: 0;
-  list-style: none;
-}
-
-.ideas li {
-  --card-w: 60px;
+.idea {
+  --card-w: 72px;
   display: flex;
-  align-items: flex-start;
-  gap: 16px;
+  align-items: center;
+  gap: 24px;
 }
 
-.ideas .card-back {
-  padding: 4px;
-  border-width: 3px;
-  background-size: 8px 8px, auto;
+.idea .card {
+  rotate: -4deg;
 }
 
-.ideas p {
-  margin-top: 4px;
-  color: var(--text-dim);
-  font-size: 15px;
+.idea p {
+  margin-top: 6px;
 }
 
 footer {
@@ -262,7 +265,6 @@ footer {
 
 @media (max-width: 960px) {
   .tools { grid-template-columns: 1fr; }
-  .ideas { grid-template-columns: repeat(2, 1fr); }
 }
 
 @media (max-width: 640px) {
@@ -278,5 +280,4 @@ footer {
 
   .tool-featured { --card-w: 110px; }
   .tool-featured h3 { font-size: 30px; }
-  .ideas { grid-template-columns: 1fr; }
 }

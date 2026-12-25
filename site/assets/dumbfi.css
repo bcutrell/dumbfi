@@ -6,7 +6,7 @@
    <script src="../assets/swirl.js" defer></script>    (draws the canvas)
 
    Pieces: .panel  .btn (.btn-red .btn-blue .btn-gold)  .card (.card-back)
-           .badge (.badge-playable .badge-progress .badge-idea)  .topbar  .pixel */
+           .topbar  .pixel */
 
 @font-face {
   font-family: "DumbPix"; /* our own font, drawn for the showdown game; sharpest at multiples of 10px */
@@ -28,8 +28,10 @@
   --face: #f3ead7; /* card faces */
 
   --red: #e0503f;
+  --red-deep: #c23f2f; /* red behind white text */
   --red-dark: #97291d;
   --blue: #3987e5;
+  --blue-deep: #2f74ca; /* blue behind white text */
   --blue-dark: #1f559c;
   --gold: #f0b23a;
   --gold-dark: #a36f12;
@@ -128,7 +130,7 @@ a {
 }
 
 .btn {
-  --face-color: var(--blue);
+  --face-color: var(--blue-deep);
   --edge: var(--blue-dark);
   display: inline-block;
   padding: 14px 22px 12px;
@@ -144,7 +146,7 @@ a {
 }
 
 .btn-red {
-  --face-color: var(--red);
+  --face-color: var(--red-deep);
   --edge: var(--red-dark);
 }
 
@@ -190,28 +192,6 @@ a {
     repeating-conic-gradient(var(--red-dark) 0 25%, var(--red) 0 50%) 0 0 / 16px 16px content-box,
     var(--face);
   padding: 8px;
-}
-
-.badge {
-  display: inline-block;
-  padding: 5px 9px 4px;
-  border-radius: 5px;
-  font: 20px/1 var(--font-pixel);
-}
-
-.badge-playable {
-  background: var(--green);
-  color: var(--ink);
-}
-
-.badge-progress {
-  background: var(--gold);
-  color: var(--ink);
-}
-
-.badge-idea {
-  background: var(--panel-sunk);
-  color: var(--text-dim);
 }
 
 @media (prefers-reduced-motion: reduce) {
