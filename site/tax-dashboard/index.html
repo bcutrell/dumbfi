@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tax Lot Dashboard | DumbFi</title>
+<meta name="description" content="A pretend portfolio, four stocks, ten bags of shares, and why the tax man cares which bag you open.">
+<link rel="icon" href="../assets/favicon.svg">
+<link rel="stylesheet" href="../assets/dumbfi.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas data-swirl aria-hidden="true"></canvas>
+<nav class="topbar"><a href="../">&lt; DumbFi</a></nav>
+<main>
+  <header>
+    <h1>Tax Lot Dashboard</h1>
+    <p>One pretend portfolio through 2024. Four stocks, ten bags of shares, zero actual money.</p>
+  </header>
+
+  <section class="panel" aria-labelledby="what">
+    <h2 id="what">What is a tax lot?</h2>
+    <div class="explain">
+      <div class="prose">
+        <p>Think groceries. Every time you buy shares, they go in <strong>their own bag</strong>, with the date and the price stapled to the front. That bag is a tax lot.</p>
+        <p>The shares inside are identical. The receipts are not. When you sell, tax is based on what <em>that bag</em> cost you, so opening a different bag can mean a different bill for the very same stock.</p>
+        <ul>
+          <li><strong>Bag is worth more than you paid?</strong> That's a gain. Sell it and the tax man wants a bite.</li>
+          <li><strong>Worth less?</strong> That's a loss. Sad, but it can cancel out gains from other bags.</li>
+          <li><strong>Had it more than a year?</strong> Now it's a long-term bag, which usually means a smaller bite.</li>
+          <li><strong>Haven't sold?</strong> No bill yet. It's just a bag with feelings.</li>
+        </ul>
+      </div>
+      <figure>
+        <figcaption>Same Apple, three receipts</figcaption>
+        <div id="bags" class="bags"></div>
+      </figure>
+    </div>
+  </section>
+
+  <section class="panel controls" aria-label="Controls">
+    <label><input type="checkbox" id="show-lots"><span class="check"></span>Show lots</label>
+    <label><input type="checkbox" id="show-targets"><span class="check"></span>Target weights</label>
+    <label class="day">Day<input type="range" id="day" min="0" value="0"></label>
+  </section>
+
+  <section class="panel" aria-label="Portfolio on the selected day">
+    <dl id="info" class="info"></dl>
+    <p class="hint">Each stock shows its share of the portfolio, then its gain or loss in brackets.</p>
+  </section>
+
+  <section class="panel chart">
+    <h2 id="main-title"></h2>
+    <p class="hint">Color says which stock. <strong>Rich and dark</strong> means winning, <strong>pale and washed out</strong> means losing. Point at a day to inspect it.</p>
+    <div id="main-chart"></div>
+  </section>
+
+  <section class="panel chart">
+    <h2>Cumulative return (%)</h2>
+    <div id="return-chart"></div>
+  </section>
+
+  <section class="panel">
+    <h2>The bags on <span id="table-date"></span></h2>
+    <div class="scroll" tabindex="0" role="region" aria-label="Every tax lot on the selected day">
+      <table>
+        <thead><tr><th>Bag</th><th>Shares</th><th>Paid each</th><th>Worth each</th><th>Bag value</th><th>Gain / loss</th><th>Age</th></tr></thead>
+        <tbody id="lots"></tbody>
+      </table>
+    </div>
+    <div class="prose">
+      <p id="birthday"></p>
+      <p><strong>Time travel warning:</strong> to keep things simple, the pretend portfolio holds all ten bags from day one, including the ones bought weeks later. Until its purchase date, a bag is marked "not bought yet", and its gain or loss is imaginary. More imaginary than the rest, anyway.</p>
+    </div>
+  </section>
+
+  <footer>For fun and learning. Not tax advice. Please do not hand this page to an accountant.</footer>
+</main>
+<script src="prices.js"></script>
+<script src="lots.js"></script>
+<script src="app.js"></script>
+<script src="../assets/swirl.js"></script>
+</body>
+</html>
