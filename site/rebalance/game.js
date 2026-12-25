@@ -1,0 +1,253 @@
+{
+  const { SPRITES, CLIENTS, COMPANIES, sprite, raccoon, money, count, billLines } = Shared;
+  const { age, percent } = Raccoon;
+  const $ = (id) => document.getElementById(id);
+  const SAVE_KEY = "dumbfi-rebalance-stars";
+  const GAUGE_MAX = 50; // the gauges run from 0% to 50% of the portfolio
+
+  // --- State ---
+
+  let index = 0;
+  let moves = Desk.noMoves();
+  let sent = null; // null while playing, then "player" or "raccoon"
+  const best = loadStars(); // most stars earned, by level id
+
+  function loadStars() {
+    try {
+      return JSON.parse(localStorage.getItem(SAVE_KEY)) ?? {};
+    } catch {
+      return {}; // storage can be blocked; the game works without it
+    }
+  }
+  function saveStars() {
+    try {
+      localStorage.setItem(SAVE_KEY, JSON.stringify(best));
+    } catch {
+      // nothing to do
+    }
+  }
+
+  const game = () => Desk.open(LEVELS[index]);
+  const parFor = (g) => Desk.settle(g, g.level.best).bill.tax;
+
+  // --- Drawing ---
+
+  const starRow = (n) =>
+    [1, 2, 3].map((i) => `<span class="${i <= n ? "" : "off"}">${sprite(SPRITES.STAR)}</span>`).join("");
+
+  function drawClients() {
+    $("clients").innerHTML = LEVELS.map((level, i) => `
+      <button type="button" id="client-${i}" class="client" aria-pressed="${i === index}"
+        aria-label="Client ${i + 1}: ${level.client}, ${best[level.id] ?? 0} of 3 stars">
+        ${sprite(CLIENTS[level.id])}
+        <span class="pixel">${i + 1}</span>
+        <span class="stars">${starRow(best[level.id] ?? 0)}</span>
+      </button>`).join("");
+  }
+
+  function gauge(row) {
+    const at = (n) => `${Math.min(100, Math.max(0, (n / GAUGE_MAX) * 100))}%`;
+    const [low, high] = row.limits;
+    return `<div class="gauge" aria-hidden="true">
+      <i class="zone" style="left:${at(low)};width:calc(${at(high)} - ${at(low)})"></i>
+      <i class="was" style="left:${at(row.weightBefore)}"></i>
+      <i class="now ${row.ok ? "ok" : ""}" style="left:${at(row.weight)}"></i>
+    </div>`;
+  }
+
+  function heading(name, row) {
+    const moved = Math.abs(row.weight - row.weightBefore) > 0.05;
+    return `<div class="name"><h3>${name}</h3>
+      <span class="${row.ok ? "buy" : "sell"}">${moved ? `${percent(row.weightBefore)} to ` : ""}${percent(row.weight)}</span></div>
+      ${gauge(row)}
+      <p class="hint limits">Keep between ${row.limits[0]}% and ${row.limits[1]}%</p>`;
+  }
+
+  function lotCard(holding, lot) {
+    const quarters = moves.sells[lot.id] ?? 0;
+    const gain = (holding.price - lot.costBasis) * lot.shares;
+    const rate = Desk.daysToLongTerm(lot) > 0 ? "35%" : "15%";
+    const kind = gain < 0 ? "loss" : rate === "35%" ? "high" : "low";
+    const selling = quarters ? `Selling ${count((lot.shares * quarters) / Desk.QUARTERS)}` : `Keep ${lot.shares}`;
+    const result = `${gain < 0 ? "Down" : "Up"} ${money(Math.abs(gain))}`;
+    return `<button type="button" id="lot-${lot.id}" class="lot ${kind} ${quarters ? "picked" : ""}" ${holding.locked ? "disabled" : ""}
+      aria-label="${lot.shares} shares held ${age(lot.age)}, bought at ${money(lot.costBasis)}. ${result}${gain < 0 ? "" : `, taxed at ${rate}`}. ${selling}.">
+      <b class="pixel">${gain < 0 ? "Loss" : rate}</b>
+      <span>${result}</span>
+      <small>${age(lot.age)} old</small>
+      <small>Paid ${money(lot.costBasis)}</small>
+      <span class="pips">${[1, 2, 3, 4].map((i) => `<i class="${i <= quarters ? "on" : ""}"></i>`).join("")}</span>
+      <small>${selling}</small>
+    </button>`;
+  }
+
+  function pile(row) {
+    const { holding } = row;
+    const { ticker } = holding;
+    const { name } = COMPANIES[ticker];
+    const steps = moves.buys[ticker] ?? 0;
+    const buy = holding.locked
+      ? `<p class="lock">Locked until next year. No buying, no selling.</p>`
+      : `<div class="stepper" role="group" aria-label="Buy ${name}">
+          <button type="button" id="less-${ticker}" class="choice" aria-label="Buy $1,000 less" ${steps ? "" : "disabled"}>-</button>
+          <span>Buy ${money(steps * Desk.BUY_STEP)}</span>
+          <button type="button" id="more-${ticker}" class="choice" aria-label="Buy $1,000 more">+</button>
+        </div>`;
+    return `<article class="panel pile-row ${holding.locked ? "locked" : ""}">
+      ${sprite(SPRITES[ticker])}
+      <div>${heading(name, row)}
+        <p class="price">${money(holding.price)} a share today</p>
+        <div class="hand">${holding.lots.map((lot) => lotCard(holding, lot)).join("")}${buy}</div>
+      </div>
+    </article>`;
+  }
+
+  function cashPile(result, request, item) {
+    const { cash } = result;
+    const need = request ? `<p>${money(request)} for the ${item} comes out first. ${cash.after < 0 ? `You're ${money(-cash.after)} short.` : "Covered."}</p>` : "";
+    return `<article class="panel pile-row">
+      ${sprite(SPRITES.CASH)}
+      <div>${heading("Cash under the mattress", cash)}${need}${cash.after < 0 ? "" : `<p>${money(cash.after)} left</p>`}</div>
+    </article>`;
+  }
+
+  function quip(result, par) {
+    const { bill } = result;
+    if (sent === "raccoon") return "Watch and learn. I do this with trash cans.";
+    if (sent) {
+      return { 3: "Barely a crumb! Who trained you?", 2: "Decent. I've eaten worse.", 1: "Delicious. Do it that way every time." }[Desk.stars(LEVELS[index], result, par)];
+    }
+    if (!bill.sold) return "Go on, tap a card. I'm hungry.";
+    if (bill.tax === 0) return "Zero? That's not a snack.";
+    if (bill.tax <= par + 0.5) return "Hmph. Slim pickings.";
+    return bill.tax > LEVELS[index].good ? "Ooh, a feast. Keep going." : "Mm, a light lunch.";
+  }
+
+  function drawReceipt(g, result) {
+    const par = parFor(g);
+    const { bill } = result;
+    const all = [...result.rows, result.cash];
+    const fine = all.filter((r) => r.ok).length;
+    const earned = Desk.stars(g.level, result, par);
+    $("raccoon").innerHTML = raccoon(bill.sold && bill.tax <= par + 0.5 ? "sad" : bill.tax > g.level.good ? "happy" : "calm");
+    $("quip").textContent = quip(result, par);
+    $("lines").innerHTML = billLines(bill);
+    $("total").textContent = money(bill.tax);
+    $("playing").hidden = Boolean(sent);
+    $("result").hidden = !sent;
+    $("rules").textContent = result.ok ? "Every pile is inside its limits." : `${fine} of ${all.length} piles inside their limits.`;
+    $("send").disabled = !result.ok;
+    $("peek").textContent = `Tax ${money(bill.tax)}. ${fine} of ${all.length} piles OK.`;
+    if (!sent) return;
+    $("stars").innerHTML = sent === "player" ? starRow(earned) : "";
+    $("verdict").textContent = sent === "raccoon"
+      ? `The smallest possible bill with these cards is ${money(par)}.`
+      : earned === 3 ? `${money(bill.tax)} is the smallest bill possible. I checked every combination.`
+        : `You fixed it, but a ${money(par)} bill was possible.`;
+    $("lesson").textContent = g.level.lesson;
+    $("next").textContent = index + 1 < LEVELS.length ? "Next client" : "Back to Gary";
+    $("answer").hidden = sent === "raccoon" || earned === 3;
+  }
+
+  function drawNotes(g, result) {
+    $("notes").innerHTML = Raccoon.notes(g, result).map((n) => `<li>
+      ${sprite(SPRITES[n.ticker])}
+      <div><h3>${n.action === "No trade" ? "Leave" : n.action} ${n.action === "No trade" ? COMPANIES[n.ticker].name + " alone" : "of " + COMPANIES[n.ticker].name}</h3>
+      <p>${n.why}</p>${n.lots.map((text) => `<p class="hint">${text}</p>`).join("")}</div></li>`).join("");
+  }
+
+  function draw() {
+    const focused = document.activeElement?.id;
+    const g = game();
+    const { level } = g;
+    const result = Desk.settle(g, moves);
+    drawClients();
+    $("portrait").innerHTML = sprite(CLIENTS[level.id]);
+    $("client-title").textContent = `${level.client}: ${level.title}`;
+    $("story").textContent = level.story;
+    $("piles").innerHTML = cashPile(result, g.request, level.request?.item) + result.rows.map(pile).join("");
+    drawReceipt(g, result);
+    drawNotes(g, result);
+    // Redrawing replaces the buttons, so hand focus back to the same one.
+    if (focused && document.activeElement?.id !== focused) $(focused)?.focus({ preventScroll: true });
+  }
+
+  // --- Moves ---
+
+  function say(text) {
+    $("message").textContent = text;
+  }
+
+  function open(next) {
+    index = next;
+    moves = Desk.noMoves();
+    sent = null;
+    say("");
+    draw();
+  }
+
+  function sell(lotId, ticker) {
+    if (Desk.blocked(game(), moves, ticker, "sell")) {
+      say(`Take your ${COMPANIES[ticker].name} buy back to $0 before selling any.`);
+      return;
+    }
+    const quarters = ((moves.sells[lotId] ?? 0) + 1) % (Desk.QUARTERS + 1);
+    moves = { ...moves, sells: { ...moves.sells, [lotId]: quarters } };
+    sent = null;
+    say("");
+    draw();
+  }
+
+  function buy(ticker, step) {
+    if (Desk.blocked(game(), moves, ticker, "buy")) {
+      say(`You already picked ${COMPANIES[ticker].name} cards to sell. Put them back before buying more.`);
+      return;
+    }
+    const steps = Math.max(0, (moves.buys[ticker] ?? 0) + step);
+    moves = { ...moves, buys: { ...moves.buys, [ticker]: steps } };
+    sent = null;
+    say("");
+    draw();
+  }
+
+  function showResult(who) {
+    sent = who;
+    draw();
+    $("result").focus({ preventScroll: true });
+    $("receipt").scrollIntoView({ block: "nearest" });
+  }
+
+  function send() {
+    const g = game();
+    const earned = Desk.stars(g.level, Desk.settle(g, moves), parFor(g));
+    if (!earned) return;
+    best[g.level.id] = Math.max(best[g.level.id] ?? 0, earned);
+    saveStars();
+    showResult("player");
+  }
+
+  $("clients").addEventListener("click", (e) => {
+    const button = e.target.closest("button");
+    if (button) open(Number(button.id.replace("client-", "")));
+  });
+  $("piles").addEventListener("click", (e) => {
+    const button = e.target.closest("button");
+    if (!button) return;
+    const [kind, ticker, lot] = button.id.split("-");
+    if (kind === "lot") sell(`${ticker}-${lot}`, ticker);
+    else buy(ticker, kind === "more" ? 1 : -1);
+  });
+  $("send").addEventListener("click", send);
+  $("clear").addEventListener("click", () => open(index));
+  $("retry").addEventListener("click", () => open(index));
+  $("next").addEventListener("click", () => {
+    open((index + 1) % LEVELS.length);
+    $("clients").scrollIntoView({ block: "start" });
+  });
+  $("answer").addEventListener("click", () => {
+    moves = LEVELS[index].best;
+    showResult("raccoon");
+  });
+
+  draw();
+}

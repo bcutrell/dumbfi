@@ -1,58 +1,13 @@
 {
   const T = TaxLots;
+  const { SPRITES, sprite, raccoon, plural, money, count } = Shared;
   const $ = (id) => document.getElementById(id);
   const CASH = "CASH";
 
-  // --- Pixel art: one character per pixel, "." is see-through ---
-
-  const PALETTE = {
-    k: "#1b1b22", w: "#ffffff", g: "#8f97a3", d: "#4a505b", y: "#f7d51d", o: "#e08a1e",
-    b: "#4db5f5", p: "#c69af0", r: "#e76e55", n: "#92cc41", l: "#d7dbe0",
-  };
-
-  const SPRITES = {
-    MOON: ["...yyyy...", "..yyyyyy..", ".yyoyyyyy.", ".yyyyyoyy.", "yyyyyyyyyy", "yoyyyyyyoy", ".yyyyoyyy.", ".yyyyyyyy.", "..yyoyyy..", "...yyyy..."],
-    DUCK: ["...rrr....", "..rrrrr...", "..rkrrr...", "ooorrrr...", "..rrrr...r", ".rrrrrrrrr", "rrrrrrrrrr", "rrrwwrrrrr", ".rrrrrrrr.", "..rrrrrr.."],
-    SOCK: ["..wwwwww..", "..bbbbbb..", "..wwwwww..", "..bbbbbb..", "..bbbbbb..", "..bbbbbbb.", ".bbbbbbbbb", "wwbbbbbbbw", "wwbbbbbbww", ".wwbbbbww."],
-    NAPS: ["......www.", "....w..w..", ".....www..", "..........", "pppppppppp", "pwwwpppppp", "pwwwpppppp", "pppppppppp", "kk......kk", "kk......kk"],
-    CASH: ["..........", "...nnnn...", "..nnwwnn..", "...nnnn...", "llllllllll", "lblblblblb", "llllllllll", "llllllllll", "dddddddddd", "dd......dd"],
-  };
-
-  const RACCOON = [
-    ".kk..........kk.",
-    ".kgk........kgk.",
-    ".kggkkkkkkkkggk.",
-    ".kggggglgggggggk",
-    ".kgggggglggggggk",
-    "kgglllgggglllggk",
-    "kglkkkkllkkkklgk",
-    "klkkwwkllkwwkklk",
-    "klkkwkkllkkwkklk",
-    "kglkkkllllkkklgk",
-    ".kgllllkkllllgk.",
-    ".kglllllllllllk.",
-    "..kgllMMMMllgk..",
-    "...kkllllllkk...",
-    "....kkkkkkkk....",
-  ];
-  const MOUTHS = { happy: "kwwk", calm: "kkkk", sad: "bkkb" };
-
-  function sprite(rows) {
-    const pixels = rows.flatMap((row, y) =>
-      [...row].map((c, x) => PALETTE[c] && `<rect x="${x}" y="${y}" width="1.02" height="1.02" fill="${PALETTE[c]}"/>`));
-    return `<svg class="sprite" viewBox="0 0 ${rows[0].length} ${rows.length}" aria-hidden="true">${pixels.filter(Boolean).join("")}</svg>`;
-  }
-  const raccoon = (mood) => sprite(RACCOON.map((row) => row.replace("MMMM", MOUTHS[mood])));
-
   // --- The pretend world ---
 
-  const COMPANIES = {
-    MOON: { name: "Moon Cheese Co.", color: "#f7d51d", price: 120 },
-    DUCK: { name: "Rubber Duck Holdings", color: "#e76e55", price: 45 },
-    SOCK: { name: "Lost Sock Recovery", color: "#4db5f5", price: 20 },
-    NAPS: { name: "Nap Pods Unlimited", color: "#c69af0", price: 60 },
-    CASH: { name: "Under the mattress", color: "#92cc41", price: 1 },
-  };
+  const PRICES = { MOON: 120, DUCK: 45, SOCK: 20, NAPS: 60, CASH: 1 };
+  const COMPANIES = Object.fromEntries(Object.keys(PRICES).map((t) => [t, Shared.COMPANIES[t]]));
 
   const NEWS = [
     { id: "calm", label: "Calm Tuesday", text: "Nothing happened. Analysts baffled.", moves: {} },
@@ -107,7 +62,7 @@
   function prices(s) {
     const { moves } = NEWS.find((n) => n.id === s.news);
     return Object.fromEntries(
-      Object.entries(COMPANIES).map(([t, c]) => [t, c.price * (moves[t] ?? 1)]));
+      Object.entries(PRICES).map(([t, price]) => [t, price * (moves[t] ?? 1)]));
   }
   const holdings = (s) =>
     Object.keys(COMPANIES).map((ticker) => ({ ticker, targetWeight: s.targets[ticker] / 100, lots: s.lots[ticker] }));
@@ -121,9 +76,6 @@
 
   // --- Formatting ---
 
-  const plural = (n, word) => `${n} ${word}${n === 1 ? "" : "s"}`;
-  const money = (n) => `${Math.round(n) < 0 ? "-" : ""}$${Math.abs(Math.round(n)).toLocaleString("en-US")}`;
-  const count = (n) => n.toLocaleString("en-US", { maximumFractionDigits: 1 });
   const showDate = (d) => d.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" });
   function age(from, to) {
     let months = (to.getUTCFullYear() - from.getUTCFullYear()) * 12 + to.getUTCMonth() - from.getUTCMonth();
@@ -177,15 +129,25 @@
       : "Wonkiness: none. Everything is where you want it.";
   }
 
-  function billLines(trades) {
-    return trades.filter((t) => t.amount < 0 && t.ticker !== CASH)
-      .map((t) => ({ name: COMPANIES[t.ticker].name, tax: t.taxCost }));
+  // Losses cancel gains across the whole rebalance before any tax is due.
+  function billFor(s, trades, selector) {
+    const p = prices(s);
+    const c = config(s, selector);
+    const pieces = trades.filter((t) => t.amount < 0 && t.ticker !== CASH).flatMap((t) => {
+      const holding = holdings(s).find((h) => h.ticker === t.ticker);
+      return T.planSale(holding, p[t.ticker], -t.shares, c).map(({ lot, shares }) => ({
+        gain: T.unrealizedGain({ ...lot, shares }, p[t.ticker]),
+        longTerm: T.isLongTerm(lot, s.asOf),
+      }));
+    });
+    return { ...Desk.taxBill(pieces), sold: pieces.length > 0 };
   }
 
-  function quip(tax, lines, settled) {
+  function quip(bill, settled) {
+    const { tax } = bill;
     if (settled) return tax > 0 ? "Pleasure doing business. Mostly mine." : "You got away this time.";
-    if (!lines.length) return "No sales, no snacks. I'll wait.";
-    if (Math.round(tax) < 0) return "Losses? A coupon?! This is a dark day.";
+    if (!bill.sold) return "No sales, no snacks. I'll wait.";
+    if (bill.lossLeft > 0) return "Losses? No tax?! This is a dark day.";
     if (tax < 100) return "That's it? I have kits to feed.";
     if (tax < 500) return "Ooh. Shiny. Don't mind if I do.";
     return "JACKPOT! I'm getting a bigger bin!";
@@ -193,16 +155,12 @@
 
   function drawBill(trades) {
     const settled = state.settled;
-    const lines = settled ? settled.lines : billLines(trades);
-    const tax = settled ? settled.tax : T.totalTaxCost(trades);
-    const rounded = Math.round(tax);
-    $("raccoon").innerHTML = raccoon(rounded < 0 ? "sad" : rounded >= 100 ? "happy" : "calm");
-    $("quip").textContent = quip(tax, lines, settled);
-    $("lines").innerHTML = lines.length
-      ? lines.map((l) => `<div><dt>${l.name}</dt><dd>${money(l.tax)}</dd></div>`).join("")
-      : "<div><dt>Nothing sold</dt><dd>$0</dd></div>";
-    $("total-label").textContent = rounded < 0 ? "Tax coupon" : settled ? "You paid" : "You'd owe";
-    $("total").textContent = money(Math.abs(tax));
+    const bill = settled ?? billFor(state, trades);
+    $("raccoon").innerHTML = raccoon(bill.lossLeft > 0 ? "sad" : bill.tax >= 100 ? "happy" : "calm");
+    $("quip").textContent = quip(bill, settled);
+    $("lines").innerHTML = Shared.billLines(bill);
+    $("total-label").textContent = settled ? "You paid" : "You'd owe";
+    $("total").textContent = money(bill.tax);
     $("stamp").hidden = !settled;
     $("go").disabled = trades.length === 0;
     $("go").textContent = trades.length ? "Rebalance!" : "All balanced";
@@ -210,13 +168,12 @@
   }
 
   function drawSelectors() {
-    const bills = SELECTORS.map((s) => T.totalTaxCost(tradesFor(state, s.id)));
-    const biggest = Math.max(1, ...bills.map(Math.abs));
+    const bills = SELECTORS.map((s) => billFor(state, tradesFor(state, s.id), s.id).tax);
+    const biggest = Math.max(1, ...bills);
     SELECTORS.forEach((s, i) => {
       $(`pick-${s.id}`).setAttribute("aria-pressed", state.selector === s.id);
       $(`bill-${s.id}`).textContent = money(bills[i]);
-      $(`bar-${s.id}`).className = `bill ${bills[i] < 0 ? "coupon" : ""}`;
-      $(`bar-${s.id}`).firstElementChild.style.width = `${(Math.abs(bills[i]) / biggest) * 100}%`;
+      $(`bar-${s.id}`).firstElementChild.style.width = `${(bills[i] / biggest) * 100}%`;
     });
   }
 
@@ -279,14 +236,14 @@
   function rebalance() {
     const trades = tradesFor(state);
     if (!trades.length) return;
-    const tax = T.totalTaxCost(trades);
+    const bill = billFor(state, trades);
     const after = T.applyTrades(holdings(state), prices(state), trades, config(state));
     const sameTargets = Object.keys(START_TARGETS).every((t) => state.targets[t] === START_TARGETS[t]);
-    const dared = state.rebalances === 0 && state.news === "calm" && sameTargets && tax < DARE;
+    const dared = state.rebalances === 0 && state.news === "calm" && sameTargets && bill.tax < DARE;
     change({
       lots: Object.fromEntries(after.map((h) => [h.ticker, h.lots])),
-      tab: state.tab + tax,
-      settled: { tax, lines: billLines(trades) },
+      tab: state.tab + bill.tax,
+      settled: bill,
       rebalances: state.rebalances + 1,
       won: state.won || dared,
     });

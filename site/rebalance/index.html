@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Rebalance Rumble | DumbFi</title>
-<meta name="description" content="Shuffle a pretend portfolio back to its targets and see what the tax raccoon takes. A toy, not tax advice.">
+<meta name="description" content="Six odd clients, six messy portfolios, one tax raccoon. Fix each portfolio for the smallest tax bill. A toy, not tax advice.">
 <link rel="icon" href="../assets/favicon.svg">
 <link rel="stylesheet" href="../assets/dumbfi.css">
 <link rel="stylesheet" href="style.css">
@@ -14,77 +14,79 @@
 <header class="band top">
   <nav class="topbar"><a href="../">&lt; All DumbFi toys</a></nav>
   <h1>Rebalance Rumble</h1>
-  <p>Your portfolio has gone wonky. Shuffle it back to its targets, but every sale wakes the tax raccoon.</p>
+  <p>Six odd clients, six messy portfolios. Get every pile back inside its limits, and feed the tax raccoon as little as you can.</p>
 </header>
 
 <main class="band">
+  <div id="clients" class="clients" role="group" aria-label="Pick a client"></div>
+
+  <section class="panel brief" aria-labelledby="client-title">
+    <div id="portrait" class="portrait"></div>
+    <div>
+      <h2 id="client-title"></h2>
+      <p id="story"></p>
+      <p class="hint"><b>How to play:</b> tap a card to sell a quarter of it. Tap again to sell more. Use + to buy. Land every marker in its green zone, then send it.</p>
+    </div>
+  </section>
+
   <div class="stage">
-    <section class="panel" aria-labelledby="mix-title">
-      <h2 id="mix-title">1. Pick your targets</h2>
-      <p class="hint">The bar is what you own now. The slider is what you want. Anything left over goes under the mattress as cash.</p>
-      <div id="holdings"></div>
-      <p id="wonk" class="wonk"></p>
+    <section aria-labelledby="piles-title">
+      <h2 id="piles-title" class="visually-hidden">The portfolio</h2>
+      <div id="piles"></div>
       <p id="message" class="message" role="status"></p>
     </section>
 
-    <aside class="receipt" aria-labelledby="bill-title">
+    <aside class="receipt" id="receipt" aria-labelledby="bill-title">
       <div id="raccoon"></div>
       <p id="quip" class="quip"></p>
       <h2 id="bill-title">Tax bill</h2>
       <dl id="lines"></dl>
-      <p class="total"><span id="total-label"></span> <strong id="total"></strong></p>
-      <p id="stamp" class="stamp" hidden>Settled</p>
-      <button id="go" class="btn btn-red go" type="button">Rebalance!</button>
-      <p class="tab">Total tab so far: <b id="tab"></b></p>
+      <p class="total"><span>You'd owe</span> <strong id="total"></strong></p>
+      <div id="playing">
+        <p id="rules"></p>
+        <button id="send" class="btn btn-red go" type="button">Send trades</button>
+        <button id="clear" class="plain" type="button">Clear trades</button>
+      </div>
+      <div id="result" tabindex="-1" hidden>
+        <div id="stars" class="stars"></div>
+        <p id="verdict"></p>
+        <p id="lesson"></p>
+        <button id="next" class="btn btn-red go" type="button"></button>
+        <button id="retry" class="plain" type="button">Try again</button>
+        <button id="answer" class="plain" type="button">Show the raccoon's trades</button>
+      </div>
     </aside>
   </div>
 
-  <section class="panel" aria-labelledby="order-title">
-    <h2 id="order-title">2. Choose which shares go first</h2>
-    <p class="hint">Same sale, same stock, different bill. Shares bought at different times are kept in separate piles called tax lots.</p>
-    <div id="selectors" class="selectors" role="group" aria-labelledby="order-title"></div>
-  </section>
-
-  <section class="panel" aria-labelledby="mess-title">
-    <h2 id="mess-title">3. Mess with time and markets</h2>
-    <p class="hint">Hold a lot for more than a year and its rate drops from 35% to 15%. Prices stay put while you wait, which is not how anything works.</p>
-    <div class="tools">
-      <button id="wait" class="choice" type="button">Nap for 1 month</button>
-      <span id="date" class="date"></span>
-      <button id="undo" class="choice" type="button">Undo</button>
-      <button id="reset" class="choice" type="button">Start over</button>
-    </div>
-    <div id="news" class="tools" role="group" aria-label="Market news"></div>
-    <p id="headline" class="headline" role="status"></p>
-  </section>
-
-  <section class="panel" aria-labelledby="lots-title">
-    <h2 id="lots-title">Your tax lots</h2>
-    <p class="hint">Striped red is the part this rebalance would sell.</p>
-    <div id="lots" class="lots"></div>
-  </section>
-
-  <section id="challenge" class="panel challenge" aria-labelledby="challenge-title">
-    <h2 id="challenge-title">Raccoon dare</h2>
-    <p id="dare"></p>
+  <section class="panel" aria-labelledby="notes-title">
+    <h2 id="notes-title">The raccoon's notes</h2>
+    <p class="hint">Every trade needs a reason, and so does every trade you skip. These update as you play.</p>
+    <ul id="notes" class="notes"></ul>
   </section>
 
   <section class="panel" aria-labelledby="learn-title">
-    <h2 id="learn-title">What the raccoon wants you to know</h2>
+    <h2 id="learn-title">The rules, in raccoon</h2>
     <div class="facts">
-      <div><h3>Only profit is taxed</h3><p>Sell $1,000 of stock that cost you $900 and the tax is on the $100 gain.</p></div>
-      <div><h3>Patience has a discount</h3><p>One year exactly still counts as short-term. You need more than a year for the lower rate.</p></div>
-      <div><h3>Priciest first is not magic</h3><p>It shrinks the gain but ignores how long you held the lot. An older, cheaper lot can sometimes cost less tax.</p></div>
-      <div><h3>Losses are coupons</h3><p>A negative bill is not cash in hand. In real life, losses offset gains first, and there are limits on the rest.</p></div>
+      <div><h3>Limits</h3><p>Each pile has a target and some wiggle room. Drift outside it and you have to trade. Inside it, you can leave it alone.</p></div>
+      <div><h3>Tax lots</h3><p>Shares bought at different times are separate cards. You pick which to sell, and you're taxed on the profit in those.</p></div>
+      <div><h3>Birthdays</h3><p>Held for more than a year, a gain is taxed at 15% here. A year or less, it's 35%.</p></div>
+      <div><h3>Losses</h3><p>Losses cancel gains. But if you bought more of the same thing within 30 days, that's a wash sale and the loss has to wait.</p></div>
     </div>
+    <p>Want to poke at it without a client watching? <a href="sandbox.html">Go to free play</a>.</p>
   </section>
 </main>
 
+<a id="peek" class="peek" href="#receipt"></a>
+
 <footer class="band">
-  <p><strong>This is a toy, not tax advice.</strong> The companies are fake, the 35% and 15% rates are pretend defaults, and the math skips state taxes, income brackets, wash sales and yearly loss limits. For real money, ask a qualified human, not a raccoon.</p>
+  <p><strong>This is a toy, not tax advice.</strong> The clients, companies and prices are made up, and 35% and 15% are pretend rates. The math skips state taxes, income brackets, trading costs, and anything the client bought or sold elsewhere. The tax isn't taken out of the portfolio. For real money, ask a qualified human, not a raccoon.</p>
 </footer>
 <script src="../assets/swirl.js"></script>
 <script src="tax-lots.js"></script>
-<script src="app.js"></script>
+<script src="desk.js"></script>
+<script src="shared.js"></script>
+<script src="raccoon.js"></script>
+<script src="levels.js"></script>
+<script src="game.js"></script>
 </body>
 </html>
