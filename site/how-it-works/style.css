@@ -52,6 +52,7 @@ dd { margin: 0; }
 .label h4 ~ h4 { padding-top: 14px; border-top: 4px solid var(--ink); }
 .label ul { margin: 0; padding-left: 1.2em; list-style: square; }
 .label li { margin: 6px 0; font-size: 15px; }
+.label a { color: var(--blue-dark); }
 
 .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 20px 28px; margin: 20px 0 6px; }
 footer { margin-top: 28px; background: var(--ink); }
