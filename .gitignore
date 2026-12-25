@@ -2,47 +2,13 @@
 TODO
 notes/
 .env
-yfinance.cache
 .local
-
-# Data - keep structure, ignore large files
-data/*.cache
 
 # Python
 .venv/
-python/.venv/
-**/__pycache__/
-*.py[cod]
-*$py.class
-*.so
-.ruff_cache/
-.pytest_cache/
-.mypy_cache/
+__pycache__/
 
-# Python packaging
-.Python
-build/
-develop-eggs/
-dist/
-downloads/
-eggs/
-.eggs/
-lib/
-lib64/
-parts/
-sdist/
-var/
-wheels/
-*.egg-info/
-.installed.cfg
-*.egg
-/target/
-
-# Go
-go/bin/
-go/vendor/
-
-# Node/TypeScript
+# Node
 node_modules/
 package-lock.json
 
@@ -51,7 +17,6 @@ package-lock.json
 
 # Windows
 Thumbs.db
-ehthumbs.db
 Desktop.ini
 
 # IDE
