@@ -28,6 +28,14 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v6
+      # Browsers cache scripts and styles for a while. A new address per deploy
+      # keeps a fresh page from running with leftovers of the old one.
+      - name: Stamp script and style links with the commit
+        run: |
+          find site -name '*.html' -exec sed -i -E \
+            "s#(src|href)=\"([^\":?]+\.(js|css))\"#\1=\"\2?v=${GITHUB_SHA::8}\"#g" {} +
+          find site -name '*.js' -exec sed -i -E \
+            "s#from (['\"])(\.[^'\"?]+\.js)['\"]#from \1\2?v=${GITHUB_SHA::8}\1#g" {} +
       - uses: actions/upload-pages-artifact@v5
         with:
           path: site
