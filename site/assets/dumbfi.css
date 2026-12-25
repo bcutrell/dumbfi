@@ -1,0 +1,224 @@
+/* DumbFi shared look: a card table on an old TV.
+   Every page links this file, then adds its own styles on top.
+
+   <link rel="stylesheet" href="../assets/dumbfi.css">
+   <canvas data-swirl aria-hidden="true"></canvas>     moving table background
+   <script src="../assets/swirl.js" defer></script>    (draws the canvas)
+
+   Pieces: .panel  .btn (.btn-red .btn-blue .btn-gold)  .card (.card-back)
+           .badge (.badge-playable .badge-progress .badge-idea)  .topbar  .pixel */
+
+@font-face {
+  font-family: "DumbPix"; /* our own font, drawn for the showdown game; sharpest at multiples of 10px */
+  src: url("dumbpix.ttf") format("truetype");
+  font-display: swap;
+}
+
+:root {
+  color-scheme: dark;
+
+  --felt: #1f4a44;
+  --felt-deep: #16343a;
+  --ink: #26262f; /* darkest: outlines, text on light colors */
+  --panel: #2b3f45;
+  --panel-sunk: #1c2b30;
+  --line: #4d666d;
+  --text: #ffffff;
+  --text-dim: #b9c9c9;
+  --face: #f3ead7; /* card faces */
+
+  --red: #e0503f;
+  --red-dark: #97291d;
+  --blue: #3987e5;
+  --blue-dark: #1f559c;
+  --gold: #f0b23a;
+  --gold-dark: #a36f12;
+  --green: #3fa66b; /* gains; fills and big shapes */
+  --gain: #6fd79b; /* gains, readable as text on panels */
+  --loss: #ff8078; /* losses, readable on panels */
+
+  --font-pixel: "DumbPix", ui-monospace, Menlo, Consolas, monospace;
+  --font-body: ui-monospace, "SF Mono", Menlo, Consolas, "DejaVu Sans Mono", monospace;
+
+  --orange: #d9702b;
+  --purple: #8a6bc9;
+
+  --radius: 10px;
+  --drop: 6px; /* depth of the solid shadow under chunky things */
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: var(--felt-deep);
+  color: var(--text);
+  font: 16px/1.55 var(--font-body);
+}
+
+canvas[data-swirl] {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  width: 100%;
+  height: 100%;
+  image-rendering: pixelated;
+}
+
+/* Faint TV scanlines over the background only, so text stays crisp. */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background: repeating-linear-gradient(rgb(0 0 0 / 0.16) 0 2px, transparent 2px 4px);
+  pointer-events: none;
+}
+
+h1,
+h2,
+h3,
+.pixel {
+  margin: 0;
+  font-family: var(--font-pixel);
+  font-weight: 400;
+  line-height: 1.3;
+  text-wrap: balance;
+}
+
+h1,
+h2 {
+  text-shadow: 0 3px 0 var(--ink);
+}
+
+p {
+  margin: 0;
+}
+
+a {
+  color: var(--gold);
+  text-underline-offset: 3px;
+}
+
+:focus-visible {
+  outline: 3px solid var(--gold);
+  outline-offset: 3px;
+}
+
+.topbar {
+  padding: 16px;
+  font: 20px/1.3 var(--font-pixel);
+}
+
+.topbar a {
+  text-decoration: none;
+}
+
+.panel {
+  padding: 24px;
+  background: var(--panel);
+  border: 4px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: 0 var(--drop) 0 rgb(0 0 0 / 0.35);
+}
+
+.btn {
+  --face-color: var(--blue);
+  --edge: var(--blue-dark);
+  display: inline-block;
+  padding: 14px 22px 12px;
+  background: var(--face-color);
+  border: 0;
+  border-radius: var(--radius);
+  box-shadow: 0 var(--drop) 0 var(--edge);
+  color: #fff;
+  font: 20px/1.25 var(--font-pixel);
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.btn-red {
+  --face-color: var(--red);
+  --edge: var(--red-dark);
+}
+
+.btn-gold {
+  --face-color: var(--gold);
+  --edge: var(--gold-dark);
+  color: var(--ink);
+}
+
+.btn:hover {
+  filter: brightness(1.12);
+}
+
+.btn:active {
+  transform: translateY(var(--drop));
+  box-shadow: none;
+}
+
+.btn:disabled {
+  --face-color: var(--line);
+  --edge: var(--ink);
+  filter: none;
+  cursor: not-allowed;
+}
+
+/* A playing card. Set --card-w to resize it. */
+.card {
+  position: relative;
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: var(--card-w, 160px);
+  aspect-ratio: 5 / 7;
+  background: var(--face);
+  border: 4px solid var(--ink);
+  border-radius: var(--radius);
+  box-shadow: 0 var(--drop) 0 rgb(0 0 0 / 0.35);
+  color: var(--ink);
+}
+
+.card-back {
+  background:
+    repeating-conic-gradient(var(--red-dark) 0 25%, var(--red) 0 50%) 0 0 / 16px 16px content-box,
+    var(--face);
+  padding: 8px;
+}
+
+.badge {
+  display: inline-block;
+  padding: 5px 9px 4px;
+  border-radius: 5px;
+  font: 20px/1 var(--font-pixel);
+}
+
+.badge-playable {
+  background: var(--green);
+  color: var(--ink);
+}
+
+.badge-progress {
+  background: var(--gold);
+  color: var(--ink);
+}
+
+.badge-idea {
+  background: var(--panel-sunk);
+  color: var(--text-dim);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
