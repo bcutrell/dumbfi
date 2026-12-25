@@ -1,4 +1,4 @@
-// The cases from go/finance/optimizer_test.go, with the same inputs and
+// Carried over from the original Go tests, with the same inputs and
 // expected values. Run with: node --test site/rebalance/tests/*.test.js
 const test = require("node:test");
 const assert = require("node:assert/strict");

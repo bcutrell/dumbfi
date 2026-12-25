@@ -1,6 +1,6 @@
 // Tax lot tracking and tax-aware rebalancing.
-// A port of python/dumbfi/finance/tax_lots.py. Plain script: browsers get a
-// `TaxLots` global, Node gets a CommonJS module for the tests.
+// Plain script: browsers get a `TaxLots` global, Node gets a CommonJS module
+// for the tests.
 //
 // Shapes:
 //   lot     { shares, costBasis (per share), purchaseDate (Date) }
