@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How the sausage is made | DumbFi</title>
+<meta name="description" content="Where DumbFi's numbers come from, how the math is tested, what is fudged, and what the AI did.">
+<link rel="icon" href="../assets/favicon.svg">
+<link rel="stylesheet" href="../assets/dumbfi.css">
+<link rel="stylesheet" href="style.css">
+<script src="../assets/swirl.js" defer></script>
+<script src="page.js" type="module"></script>
+</head>
+<body>
+<canvas data-swirl aria-hidden="true"></canvas>
+<header class="band top">
+  <nav class="topbar"><a href="../">&lt; All DumbFi toys</a></nav>
+  <div class="intro">
+    <div>
+      <h1>How the sausage is made</h1>
+      <p>The jokes are made up. A lot of the numbers aren't. Here is what goes into DumbFi, what is filler, and who was turning the crank.</p>
+    </div>
+    <svg class="grinder" viewBox="0 0 34 24" aria-hidden="true">
+      <path fill="#26262f" d="M5 5h16v2h-1v2h-2v2h7v9h-7v4H8v-4H6v-9h2V9H6V7H5z"/>
+      <path fill="#b9c9c9" d="M6 6h14v1H6zM7 7h12v1H7zM9 8h8v3H9zM7 12h17v7H7zM10 19h6v4h-6z"/>
+      <path fill="#4d666d" d="M7 17h17v2H7zM14 19h2v4h-2zM15 8h2v3h-2zM3 11h1v3h3v1H3z"/>
+      <path fill="#e0503f" d="M1 9h3v2H1zM11 13h5v3h-5z"/>
+      <path fill="#a36f12" d="M7 3h4v2H7zM12 1h4v4h-4zM17 3h3v2h-3z"/>
+      <path fill="#f0b23a" d="M7 2h3v3H7zM12 0h3v4h-3zM17 2h2v3h-2z"/>
+      <path fill="#26262f" d="M25 12h7v1h1v8h-1v1h-5v-1h-1v-3h-1z"/>
+      <path fill="#c9563f" d="M25 13h6v1h1v6h-1v1h-3v-1h-1v-3h-2z"/>
+      <path fill="#ff8078" d="M26 14h4v1h-4zM29 17h1v2h-1z"/>
+    </svg>
+  </div>
+</header>
+
+<main class="band">
+  <section class="panel" aria-labelledby="market-title">
+    <h2 id="market-title">1. The market meat</h2>
+    <p>Beat the Legends runs on real monthly returns. We downloaded them once and saved them, so nothing is live and nothing is invented. Pick an ingredient and crank out a year. These are the same numbers the game uses.</p>
+    <form class="controls" id="controls">
+      <label>Ingredient <select id="ingredient"></select></label>
+      <label>Year <select id="year"></select></label>
+    </form>
+    <p class="result pixel" id="result" role="status"></p>
+    <ol class="links" id="links"></ol>
+    <p class="hint" id="source"></p>
+    <noscript><p>The crank needs JavaScript. The rest of this page does not.</p></noscript>
+  </section>
+
+  <section class="tests" aria-labelledby="tests-title">
+    <h2 id="tests-title">2. The taste tests</h2>
+    <p>A test is a sum where we already know the answer. The computer does the sum, and complains if it gets something else. These three come from Rebalance Rumble's tests. Each one sells 100 shares that cost $50 each.</p>
+    <div class="slips">
+      <div class="slip">
+        <h3>Held two years</h3>
+        <dl>
+          <div><dt>Sold at</dt><dd>$100 each</dd></div>
+          <div><dt>Profit</dt><dd>$5,000</dd></div>
+          <div><dt>Rate</dt><dd>15%</dd></div>
+        </dl>
+        <p class="total">Tax <strong>$750</strong></p>
+      </div>
+      <div class="slip">
+        <h3>Held six months</h3>
+        <dl>
+          <div><dt>Sold at</dt><dd>$100 each</dd></div>
+          <div><dt>Profit</dt><dd>$5,000</dd></div>
+          <div><dt>Rate</dt><dd>35%</dd></div>
+        </dl>
+        <p class="total">Tax <strong>$1,750</strong></p>
+      </div>
+      <div class="slip">
+        <h3>Oops</h3>
+        <dl>
+          <div><dt>Sold at</dt><dd>$30 each</dd></div>
+          <div><dt>Loss</dt><dd>$2,000</dd></div>
+          <div><dt>Rate</dt><dd>15%</dd></div>
+        </dl>
+        <p class="total">Coupon <strong>$300</strong></p>
+      </div>
+    </div>
+    <div class="checks">
+      <div>
+        <h3>Rebalancing</h3>
+        <p>The tests check that a rebalance lands on its targets, that no money appears or vanishes on the way, and that a balanced portfolio is left alone. Most of these cases came from an older version of DumbFi.</p>
+        <p><a href="https://github.com/bcutrell/dumbfi/blob/main/site/rebalance/tests/tax-lots.test.js">Read the rebalancing tests</a></p>
+      </div>
+      <div>
+        <h3>Tax lots</h3>
+        <p>Two bags of Apple, same day, same number of shares. One must show $674 of profit and the other $183. A share held for exactly one year must still count as short term.</p>
+        <p><a href="https://github.com/bcutrell/dumbfi/blob/main/site/tax-dashboard/tests/lots.test.js">Read the tax lot tests</a></p>
+      </div>
+      <div>
+        <h3>The game</h3>
+        <p>Ten full-year returns must land within half a percentage point of known figures. And if you hold only stocks and do nothing all year, you must tie with Jack Bogle. Every time.</p>
+        <p><a href="https://github.com/bcutrell/dumbfi/blob/main/site/games/showdown/test/engine.test.js">Read the game tests</a></p>
+      </div>
+    </div>
+    <p class="catch"><b>The catch:</b> tests show the math does what we meant. They can't show that we meant the right thing. They also don't run by themselves when the site is published, so somebody has to remember.</p>
+  </section>
+
+  <section aria-labelledby="filler-title">
+    <h2 id="filler-title">3. The filler</h2>
+    <p>Real money is fiddly. We left out plenty of fiddly bits, and here they are.</p>
+    <div class="labels">
+      <article class="label">
+        <h3>Beat the Legends</h3>
+        <h4>Real meat</h4>
+        <ul>
+          <li>Every monthly return, in all eight years.</li>
+          <li>Buffett is Berkshire Hathaway's share price. Bogle is the Vanguard 500 fund. Wood is the ARK Innovation ETF.</li>
+        </ul>
+        <h4>Filler</h4>
+        <ul>
+          <li>You get one move a month, and we only look at month ends. Oil fell below zero on April 20, 2020, but it was back above by month end, so the game never sees it.</li>
+          <li>Dalio follows his published All Weather recipe, with oil standing in for commodities. His real fund is private.</li>
+          <li>Gold and oil are the price of the stuff, not a fund you could have bought.</li>
+          <li>Tech is the Nasdaq without its dividends.</li>
+          <li>Trades cost a flat 0.1%. There are no taxes.</li>
+          <li>Headlines are about real events, but AI wrote them from memory and only a few have been checked so far.</li>
+        </ul>
+      </article>
+      <article class="label">
+        <h3>Rebalance Rumble</h3>
+        <h4>Real meat</h4>
+        <ul>
+          <li>Tax is on the profit, not the whole sale.</li>
+          <li>Holding for more than a year gets a lower rate.</li>
+          <li>Which shares you sell first changes the bill.</li>
+        </ul>
+        <h4>Filler</h4>
+        <ul>
+          <li>The companies, prices and news are invented. So is the raccoon.</li>
+          <li>Everyone pays 35% on short-term profit and 15% on long-term. Real rates depend on your income.</li>
+          <li>No state taxes, wash sales or yearly limits on losses. A loss simply becomes a coupon.</li>
+          <li>Trading is free and you can buy a sliver of a share.</li>
+          <li>A year is always 365 days, so when a leap day is involved the lower rate can arrive a day early.</li>
+        </ul>
+      </article>
+      <article class="label">
+        <h3>Tax Lot Dashboard</h3>
+        <h4>Real meat</h4>
+        <ul>
+          <li>Apple and Exxon prices from 2024, saved in our code.</li>
+          <li>The one-year rule, counted on a real calendar.</li>
+        </ul>
+        <h4>Filler</h4>
+        <ul>
+          <li>Nobody bought these bags. They are pretend.</li>
+          <li>Prices are adjusted for dividends, so they can be a little lower than the price you'd have seen that day.</li>
+          <li>Each brick is about $100, so the stacks are rounded. The receipt is to the nearest dollar.</li>
+          <li>You see one day a month. December stops on the 30th, because our price file does.</li>
+          <li>It shows profit, never an actual tax bill.</li>
+        </ul>
+      </article>
+    </div>
+    <p>And the news ticker on the home page? Pure filler. Even the percentages.</p>
+  </section>
+
+  <section class="panel kitchen" aria-labelledby="ai-title">
+    <h2 id="ai-title">4. Who turned the crank</h2>
+    <p>A human dreamed up DumbFi, says what to make next and decides what goes live. Claude, an AI made by Anthropic, wrote this website: the code, the pixel art, most of the jokes and this page.</p>
+    <p>It wrote tests too, so some of the homework was marked by the student. AI can be wrong with a very straight face. If something here smells off, please say so.</p>
+    <p class="actions">
+      <a class="btn btn-red" href="https://github.com/bcutrell/dumbfi/issues/new">Report a bad sausage</a>
+      <a href="https://github.com/bcutrell/dumbfi">See all the code</a>
+    </p>
+  </section>
+</main>
+
+<footer class="band">
+  <p><strong>This is not financial or tax advice.</strong> It is barely a sausage.</p>
+</footer>
+</body>
+</html>
