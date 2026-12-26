@@ -67,13 +67,6 @@ footer {
   to { transform: rotate(1.2deg) translateY(2px); }
 }
 
-.tagline {
-  margin-top: 16px;
-  font-size: 20px;
-  line-height: 1.5;
-  text-shadow: 0 2px 0 var(--ink);
-}
-
 .meaning {
   display: grid;
   align-items: center;
@@ -82,6 +75,8 @@ footer {
   margin: 12px auto 0;
   color: var(--text-dim);
 }
+
+.meaning:empty { min-height: 0; }
 
 .meaning b {
   display: block;
