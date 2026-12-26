@@ -72,9 +72,10 @@ const choice = { legendId: null, strategyId: null, year: null };
 
 function titleScreen() {
   felt('green');
-  const words = ['BEAT THE', 'LEGENDS'].map((line, row) =>
-    el('div', { 'aria-hidden': 'true' }, [...line].map((c, i) =>
-      c === ' ' ? ' ' : el('span', { style: { '--i': i + row * 3 } }, c))));
+  let at = 0;
+  const words = [['TRUST', 'ME', 'BRO'], ['BACKTESTS']].map((line) =>
+    el('div', { 'aria-hidden': 'true' }, line.flatMap((word) => [
+      el('b', {}, [...word].map((c) => el('span', { style: { '--i': at++ } }, c))), ' '])));
   const total = Object.values(trophies).flat().length;
   const start = () => {
     sound.click();
@@ -83,7 +84,7 @@ function titleScreen() {
   const button = el('button', { cls: 'btn', onclick: start }, 'PLAY');
   show(
     el('section', { cls: 'title' },
-      el('h1', { 'aria-label': 'Beat the Legends' }, words),
+      el('h1', { 'aria-label': 'Trust Me Bro Backtests' }, words),
       el('div', { cls: 'fan' }, Object.keys(LEGENDS).map((id, i) =>
         el('div', { cls: 'mini', style: { '--i': i } }, sprite(id)))),
       el('p', {}, 'You start with $1,000,000 in a real year from history. Read a headline and play a card each month. Finish the year with more money than your opponent.'),
@@ -401,7 +402,7 @@ function endScreen(game) {
     el('small', {}, name), el('b', {}, percent(value)), el('small', {}, money(START_CASH * (1 + value))));
 
   const recap = [
-    `Beat the Legends: ${game.year} vs ${legend.name}`,
+    `Trust Me Bro Backtests: ${game.year} vs ${legend.name}`,
     result.monthsWon.map((won) => (won ? '🟩' : '🟥')).join(''),
     `Me ${percent(result.you)}, ${surname(game.legendId)} ${percent(result.legend)}. ${result.won ? 'I won.' : 'I lost.'}`,
   ].join('\n');

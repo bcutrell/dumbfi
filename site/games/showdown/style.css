@@ -116,6 +116,7 @@ main {
 /* Title */
 .title { margin: auto; text-align: center; display: grid; gap: 26px; justify-items: center; }
 .title h1 { font-size: 100px; line-height: 0.95; text-shadow: 0 5px 0 var(--red), 0 12px 0 rgb(0 0 0 / 0.4); }
+.title h1 b { font-weight: inherit; white-space: nowrap; }
 .title h1 span { display: inline-block; animation: bob 2.6s ease-in-out infinite; animation-delay: calc(var(--i) * -0.17s); }
 .title p { max-width: 640px; }
 .fan { display: flex; justify-content: center; margin-bottom: 14px; }
@@ -369,6 +370,7 @@ dialog li a { color: var(--gold); }
   .verdict .sprite { width: 80px; height: 80px; }
 }
 @media (max-width: 360px) {
+  .title h1 { font-size: 50px; }
   header { flex-wrap: wrap; }
   .score { padding-inline: 6px; border-left-width: 6px; }
   .fan .sprite { width: 48px; height: 48px; }
