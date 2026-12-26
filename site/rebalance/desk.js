@@ -12,14 +12,15 @@ const Desk = (() => {
   const EPS = 1e-9;
   const PRICES = { MOON: 100, DUCK: 50, SOCK: 20, NAPS: 40, HAUNT: 100 };
 
-  const sum = (numbers) => numbers.reduce((total, n) => total + n, 0);
+  const { sum } = T;
 
   // --- Tax ---
 
   // US-style netting. Short-term and long-term each net first, then a loss on
   // one side cancels gains on the other. A leftover loss is saved for later.
   // pieces: [{ gain, longTerm }], where gain is what counts for tax now.
-  function taxBill(pieces, rates = T.DEFAULT_TAX_RATES) {
+  function taxBill(pieces) {
+    const rates = T.DEFAULT_TAX_RATES;
     let shortTerm = sum(pieces.filter((p) => !p.longTerm).map((p) => p.gain));
     let longTerm = sum(pieces.filter((p) => p.longTerm).map((p) => p.gain));
     if (shortTerm * longTerm < 0) {
@@ -114,7 +115,7 @@ const Desk = (() => {
       const before = T.holdingValue(h, h.price);
       const after = before - sold + bought;
       return {
-        holding: h, pieces, sold, bought, before, after,
+        holding: h, pieces, sold, bought,
         weightBefore: percent(before), weight: percent(after),
         limits: limits(h), ok: inside(percent(after), limits(h)),
       };
@@ -145,10 +146,12 @@ const Desk = (() => {
     return null;
   }
 
+  const matchesPar = (bill, par) => bill.tax <= par + 0.5;
+
   // Three stars for matching the raccoon, two for a decent bill, one for legal.
   function stars(level, result, par) {
     if (!result.ok) return 0;
-    if (result.bill.tax <= par + 0.5) return 3;
+    if (matchesPar(result.bill, par)) return 3;
     return result.bill.tax <= level.good ? 2 : 1;
   }
 
@@ -192,8 +195,8 @@ const Desk = (() => {
   const daysToLongTerm = (lot) => 366 - Math.round((TODAY - lot.purchaseDate) / DAY_MS);
 
   return {
-    TODAY, BUY_STEP, QUARTERS, PRICES, WASH_DAYS,
-    taxBill, open, noMoves, settle, blocked, stars, reason, daysToLongTerm, limits,
+    TODAY, BUY_STEP, QUARTERS,
+    taxBill, open, noMoves, settle, blocked, matchesPar, stars, reason, daysToLongTerm, limits,
   };
 })();
 

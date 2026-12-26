@@ -1,8 +1,8 @@
 // The sausage machine: shows the game's own saved returns, one link per month.
+import { MONTHS, percent } from "../games/showdown/js/chart.js";
 import { MARKET } from "../games/showdown/js/data.js";
 
 const $ = (id) => document.getElementById(id);
-const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
 // Sources match the script that builds data.js.
 const INGREDIENTS = {
@@ -24,11 +24,6 @@ const INGREDIENTS = {
   berkshire: { name: "Berkshire (Buffett)", source: "Berkshire Hathaway class A shares (BRK-A). From Yahoo Finance." },
   ark: { name: "ARK (Wood)", source: "ARK Innovation ETF (ARKK), dividends included. From Yahoo Finance. It launched in late 2014, so there's no data before 2015." },
 };
-
-function percent(x) {
-  const size = Math.abs(x * 100).toFixed(1);
-  return size === "0.0" ? "0.0%" : `${x > 0 ? "+" : "-"}${size}%`;
-}
 
 const ingredient = $("ingredient");
 const year = $("year");

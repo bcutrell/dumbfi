@@ -5,8 +5,8 @@
 // Shapes:
 //   lot     { shares, costBasis (per share), purchaseDate (Date) }
 //   holding { ticker, targetWeight, lots }
-//   trade   { ticker, shares, amount, taxCost }  positive = buy, negative = sell
-//   config  { taxRates, lotSelector, asOf (Date), minTradeSize }
+//   trade   { ticker, shares, amount }  positive = buy, negative = sell
+//   config  { lotSelector, asOf (Date), minTradeSize }
 const TaxLots = (() => {
   const DEFAULT_TAX_RATES = { shortTerm: 0.35, longTerm: 0.15 };
 
@@ -68,18 +68,14 @@ const TaxLots = (() => {
 
   // --- Rebalancing ---
 
-  // Which lots a sale would use up, in order: [{ lot, shares, taxCost }].
-  function planSale(holding, price, sharesToSell, config) {
+  // Which lots a sale would use up, in order: [{ lot, shares }].
+  function planSale(holding, sharesToSell, config) {
     const pieces = [];
     let remaining = sharesToSell;
     for (const lot of config.lotSelector(holding.lots)) {
       if (remaining <= 0) break;
       const shares = Math.min(lot.shares, remaining);
-      pieces.push({
-        lot,
-        shares,
-        taxCost: taxCost({ ...lot, shares }, price, config.asOf, config.taxRates),
-      });
+      pieces.push({ lot, shares });
       remaining -= shares;
     }
     return pieces;
@@ -96,14 +92,10 @@ const TaxLots = (() => {
       const diff = total * h.targetWeight - holdingValue(h, price);
       if (Math.abs(diff) < (config.minTradeSize ?? 0)) continue;
 
-      const shares = diff / price;
-      const tax = diff > 0 ? 0 : sum(planSale(h, price, -shares, config).map((p) => p.taxCost));
-      trades.push({ ticker: h.ticker, shares, amount: diff, taxCost: tax });
+      trades.push({ ticker: h.ticker, shares: diff / price, amount: diff });
     }
     return trades;
   }
-
-  const totalTaxCost = (trades) => sum(trades.map((t) => t.taxCost));
 
   // Carry out trades and return new holdings. Not in the Python version, which
   // only estimates. Sells use up lots in selector order; buys add a new lot.
@@ -118,7 +110,7 @@ const TaxLots = (() => {
         return { ...h, lots: [...h.lots, bought] };
       }
       const sold = new Map(
-        planSale(h, price, -trade.shares, config).map((p) => [p.lot, p.shares]),
+        planSale(h, -trade.shares, config).map((p) => [p.lot, p.shares]),
       );
       const lots = h.lots
         .map((lot) => ({ ...lot, shares: lot.shares - (sold.get(lot) ?? 0) }))
@@ -128,11 +120,11 @@ const TaxLots = (() => {
   }
 
   return {
-    DEFAULT_TAX_RATES,
+    DEFAULT_TAX_RATES, sum,
     lotValue, totalCost, unrealizedGain, isLongTerm, taxCost,
     holdingValue, portfolioValue, currentWeights, drift, driftCost,
     fifo, lifo, highestCostFirst,
-    planSale, rebalance, totalTaxCost, applyTrades,
+    planSale, rebalance, applyTrades,
   };
 })();
 

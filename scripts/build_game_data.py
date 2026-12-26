@@ -66,7 +66,7 @@ def yahoo(symbol):
     symbol = urllib.request.quote(symbol)
     url = (
         f"https://query1.finance.yahoo.com/v8/finance/chart/{symbol}"
-        "?period1=0&period2=1720000000&interval=1d&events=div%2Csplits"
+        f"?period1=0&period2={int(time.time())}&interval=1d&events=div%2Csplits"
     )
     result = json.loads(fetch(url))["chart"]["result"][0]
     closes = result["indicators"]["adjclose"][0]["adjclose"]

@@ -1,6 +1,6 @@
 {
   const T = TaxLots;
-  const { SPRITES, sprite, raccoon, plural, money, count } = Shared;
+  const { SPRITES, sprite, raccoon, plural, money, count, billLines, render } = Shared;
   const $ = (id) => document.getElementById(id);
   const CASH = "CASH";
 
@@ -23,7 +23,6 @@
     { id: "highest", select: T.highestCostFirst, label: "Priciest first", note: "Highest cost goes first" },
   ];
 
-  const START = new Date(Date.UTC(2025, 5, 2));
   const START_TARGETS = { MOON: 25, DUCK: 30, SOCK: 25, NAPS: 20, CASH: 0 };
   const DARE = 300;
 
@@ -33,7 +32,7 @@
     return d;
   }
   const lot = (shares, costBasis, monthsAgo) =>
-    ({ shares, costBasis, purchaseDate: addMonths(START, -monthsAgo) });
+    ({ shares, costBasis, purchaseDate: addMonths(Desk.TODAY, -monthsAgo) });
 
   // State is never changed in place, so undo can keep old copies.
   const freshState = () => ({
@@ -47,7 +46,7 @@
     targets: START_TARGETS,
     selector: "fifo",
     news: "calm",
-    asOf: START,
+    asOf: Desk.TODAY,
     tab: 0,
     settled: null, // the last bill, shown until something changes
     rebalances: 0,
@@ -59,20 +58,25 @@
 
   // --- Derived values ---
 
-  function prices(s) {
-    const { moves } = NEWS.find((n) => n.id === s.news);
+  function prices() {
+    const { moves } = NEWS.find((n) => n.id === state.news);
     return Object.fromEntries(
       Object.entries(PRICES).map(([t, price]) => [t, price * (moves[t] ?? 1)]));
   }
-  const holdings = (s) =>
-    Object.keys(COMPANIES).map((ticker) => ({ ticker, targetWeight: s.targets[ticker] / 100, lots: s.lots[ticker] }));
-  const config = (s, selector = s.selector) => ({
-    taxRates: T.DEFAULT_TAX_RATES,
+  const holdings = () =>
+    Object.keys(COMPANIES).map((ticker) => ({ ticker, targetWeight: state.targets[ticker] / 100, lots: state.lots[ticker] }));
+  const config = (selector = state.selector) => ({
     lotSelector: SELECTORS.find((x) => x.id === selector).select,
-    asOf: s.asOf,
+    asOf: state.asOf,
     minTradeSize: 1,
   });
-  const tradesFor = (s, selector) => T.rebalance(holdings(s), prices(s), config(s, selector));
+  const currentTrades = () => T.rebalance(holdings(), prices(), config());
+
+  // Which shares of a holding the trades would sell: [{ lot, shares }].
+  function planFor(holding, trades, selector) {
+    const trade = trades.find((t) => t.ticker === holding.ticker);
+    return trade?.amount < 0 ? T.planSale(holding, -trade.shares, config(selector)) : [];
+  }
 
   // --- Formatting ---
 
@@ -106,8 +110,8 @@
   $("news").innerHTML = NEWS.map((n) => `<button type="button" class="choice" id="news-${n.id}">${n.label}</button>`).join("");
 
   function drawHoldings(trades) {
-    const p = prices(state);
-    const weights = T.currentWeights(holdings(state), p);
+    const p = prices();
+    const weights = T.currentWeights(holdings(), p);
     for (const t of Object.keys(COMPANIES)) {
       const now = (weights[t] ?? 0) * 100;
       const amount = trades.find((x) => x.ticker === t)?.amount ?? 0;
@@ -123,23 +127,20 @@
         slider.setAttribute("aria-valuetext", `${state.targets[t]}%`);
       }
     }
-    const off = Object.values(T.drift(holdings(state), p)).reduce((sum, d) => sum + Math.abs(d), 0) / 2;
+    const off = T.sum(Object.values(T.drift(holdings(), p)).map(Math.abs)) / 2;
     $("wonk").textContent = trades.length
       ? `Wonkiness: ${Math.round(off * 100)}% of your money is in the wrong place.`
       : "Wonkiness: none. Everything is where you want it.";
   }
 
   // Losses cancel gains across the whole rebalance before any tax is due.
-  function billFor(s, trades, selector) {
-    const p = prices(s);
-    const c = config(s, selector);
-    const pieces = trades.filter((t) => t.amount < 0 && t.ticker !== CASH).flatMap((t) => {
-      const holding = holdings(s).find((h) => h.ticker === t.ticker);
-      return T.planSale(holding, p[t.ticker], -t.shares, c).map(({ lot, shares }) => ({
-        gain: T.unrealizedGain({ ...lot, shares }, p[t.ticker]),
-        longTerm: T.isLongTerm(lot, s.asOf),
-      }));
-    });
+  function billFor(trades, selector) {
+    const p = prices();
+    const pieces = holdings().filter((h) => h.ticker !== CASH).flatMap((h) =>
+      planFor(h, trades, selector).map(({ lot, shares }) => ({
+        gain: T.unrealizedGain({ ...lot, shares }, p[h.ticker]),
+        longTerm: T.isLongTerm(lot, state.asOf),
+      })));
     return { ...Desk.taxBill(pieces), sold: pieces.length > 0 };
   }
 
@@ -155,10 +156,10 @@
 
   function drawBill(trades) {
     const settled = state.settled;
-    const bill = settled ?? billFor(state, trades);
-    $("raccoon").innerHTML = raccoon(bill.lossLeft > 0 ? "sad" : bill.tax >= 100 ? "happy" : "calm");
+    const bill = settled ?? billFor(trades);
+    render($("raccoon"), raccoon(bill.lossLeft > 0 ? "sad" : bill.tax >= 100 ? "happy" : "calm"));
     $("quip").textContent = quip(bill, settled);
-    $("lines").innerHTML = Shared.billLines(bill);
+    render($("lines"), billLines(bill));
     $("total-label").textContent = settled ? "You paid" : "You'd owe";
     $("total").textContent = money(bill.tax);
     $("stamp").hidden = !settled;
@@ -167,8 +168,8 @@
     $("tab").textContent = money(state.tab);
   }
 
-  function drawSelectors() {
-    const bills = SELECTORS.map((s) => billFor(state, tradesFor(state, s.id), s.id).tax);
+  function drawSelectors(trades) {
+    const bills = SELECTORS.map((s) => billFor(trades, s.id).tax);
     const biggest = Math.max(1, ...bills);
     SELECTORS.forEach((s, i) => {
       $(`pick-${s.id}`).setAttribute("aria-pressed", state.selector === s.id);
@@ -178,11 +179,9 @@
   }
 
   function drawLots(trades) {
-    const p = prices(state);
-    const c = config(state);
-    $("lots").innerHTML = holdings(state).filter((h) => h.ticker !== CASH).map((h) => {
-      const trade = trades.find((t) => t.ticker === h.ticker);
-      const plan = trade?.amount < 0 ? T.planSale(h, p[h.ticker], -trade.shares, c) : [];
+    const p = prices();
+    render($("lots"), holdings().filter((h) => h.ticker !== CASH).map((h) => {
+      const plan = planFor(h, trades);
       const items = h.lots.map((l) => {
         const sold = plan.find((x) => x.lot === l)?.shares ?? 0;
         const gain = T.unrealizedGain(l, p[h.ticker]);
@@ -193,14 +192,14 @@
           <small>${age(l.purchaseDate, state.asOf)}, ${rate}, ${result}${sold ? `, selling ${count(sold)}` : ""}</small></li>`;
       }).join("");
       return `<div style="--c:${COMPANIES[h.ticker].color}"><h3>${COMPANIES[h.ticker].name}</h3><ul>${items || "<li>None left.</li>"}</ul></div>`;
-    }).join("");
+    }).join(""));
   }
 
   function draw() {
-    const trades = tradesFor(state);
+    const trades = currentTrades();
     drawHoldings(trades);
     drawBill(trades);
-    drawSelectors();
+    drawSelectors(trades);
     drawLots(trades);
     for (const n of NEWS) $(`news-${n.id}`).setAttribute("aria-pressed", state.news === n.id);
     $("headline").textContent = NEWS.find((n) => n.id === state.news).text;
@@ -222,22 +221,21 @@
   }
 
   function setTarget(ticker, wanted) {
-    const others = Object.entries(state.targets)
-      .filter(([t]) => t !== ticker && t !== CASH).reduce((sum, [, v]) => sum + v, 0);
+    const others = T.sum(Object.keys(state.targets).filter((t) => t !== ticker && t !== CASH).map((t) => state.targets[t]));
     const value = Math.min(wanted, 100 - others);
     if (value !== state.targets[ticker]) {
       change({ targets: { ...state.targets, [ticker]: value, [CASH]: 100 - others - value } });
     } else {
-      draw();
+      $(`target-${ticker}`).value = value; // put the slider back
     }
     if (wanted > value) $("message").textContent = "That's all 100%. Lower another target to free some up.";
   }
 
   function rebalance() {
-    const trades = tradesFor(state);
+    const trades = currentTrades();
     if (!trades.length) return;
-    const bill = billFor(state, trades);
-    const after = T.applyTrades(holdings(state), prices(state), trades, config(state));
+    const bill = billFor(trades);
+    const after = T.applyTrades(holdings(), prices(), trades, config());
     const sameTargets = Object.keys(START_TARGETS).every((t) => state.targets[t] === START_TARGETS[t]);
     const dared = state.rebalances === 0 && state.news === "calm" && sameTargets && bill.tax < DARE;
     change({

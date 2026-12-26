@@ -1,0 +1,36 @@
+/* Layout shared by the inner pages: rebalance, tax-dashboard and how-it-works.
+   Link it after dumbfi.css and before the page's own style.css. */
+
+.band { padding: 28px max(16px, calc((100% - 1160px) / 2)); }
+.top { padding-block: 0 8px; }
+.topbar { padding: 16px 0; }
+h1 { font-size: 50px; line-height: 1.1; }
+h2 { font-size: 30px; line-height: 1.1; color: var(--gold); }
+h3 { font-size: 20px; }
+p { margin: 8px 0; max-width: 70ch; }
+.hint { color: var(--text-dim); }
+footer { background: var(--ink); }
+
+/* A tool with a receipt beside it. Set --receipt-w on .stage. */
+.stage { display: grid; grid-template-columns: minmax(0, 1fr) var(--receipt-w); gap: 28px; align-items: start; }
+.receipt {
+  background: var(--face); color: var(--ink); border-radius: var(--radius) var(--radius) 0 0;
+  mask: linear-gradient(#000 0 0) top / 100% calc(100% - 10px) no-repeat, conic-gradient(from -45deg at bottom, #000 90deg, #0000 0) bottom / 20px 10px repeat-x;
+}
+.receipt h2 { color: inherit; text-shadow: none; }
+dl { margin: 10px 0; border-block: 3px dashed var(--line); padding: 8px 0; }
+dl div { display: flex; justify-content: space-between; gap: 12px; }
+dd { margin: 0; }
+.total { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 4px 12px; }
+.total strong { font: 40px/1.2 var(--font-pixel); }
+
+.facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr)); gap: 24px; margin-top: 18px; }
+
+@media (max-width: 860px) {
+  .stage { grid-template-columns: minmax(0, 1fr); gap: 0; }
+  .receipt { width: 100%; max-width: 440px; margin: 0 auto 32px; }
+}
+@media (max-width: 600px) {
+  h1 { font-size: 40px; }
+  .panel { padding: 18px 14px; }
+}

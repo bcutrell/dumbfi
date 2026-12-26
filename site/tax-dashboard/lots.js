@@ -36,7 +36,7 @@
     const paidBricks = Math.round(paid / BRICK);
     const worthBricks = Math.round(worth / BRICK);
     return {
-      date, paid, worth,
+      paid, worth,
       profit: worth - paid,
       kept: Math.min(paidBricks, worthBricks),
       gained: Math.max(worthBricks - paidBricks, 0),

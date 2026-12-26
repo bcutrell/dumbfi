@@ -1,15 +1,8 @@
-/* How the sausage is made. Colors, fonts, .panel and .btn come from ../assets/dumbfi.css. */
-.band { padding: 28px max(16px, calc((100% - 1160px) / 2)); }
-h1 { font-size: 50px; line-height: 1.1; }
-h2 { font-size: 30px; line-height: 1.1; color: var(--gold); }
-h3 { font-size: 20px; }
-p { margin: 12px 0; max-width: 70ch; }
+/* How the sausage is made. Colors, fonts, .panel and .btn come from ../assets/dumbfi.css, and the layout from ../assets/page.css. */
+p { margin: 12px 0; }
 main { display: grid; gap: 56px; }
 main > * { min-width: 0; }
-.hint { color: var(--text-dim); }
 
-.top { padding-block: 0 8px; }
-.topbar { padding: 16px 0; }
 .intro { display: flex; justify-content: space-between; align-items: center; gap: 24px 48px; }
 .grinder { flex: none; width: min(300px, 34%); shape-rendering: crispEdges; }
 
@@ -41,11 +34,7 @@ select {
 /* Test slips and ingredient labels are printed on card */
 .slips, .labels, .checks { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; margin: 24px 0; }
 .slip, .label { padding: 20px; background: var(--face); color: var(--ink); border: 4px solid var(--ink); border-radius: var(--radius); }
-dl { margin: 10px 0; padding: 8px 0; border-block: 3px dashed var(--line); }
-dl div { display: flex; justify-content: space-between; gap: 12px; }
-dd { margin: 0; }
-.total { display: flex; justify-content: space-between; align-items: center; margin: 0; }
-.total strong { font: 40px/1.2 var(--font-pixel); }
+.total { flex-wrap: nowrap; gap: 0; margin: 0; }
 .checks { gap: 24px 36px; margin-top: 36px; }
 .catch { padding-top: 16px; border-top: 4px solid var(--line); max-width: none; }
 
@@ -57,16 +46,14 @@ dd { margin: 0; }
 .label a { color: var(--blue-dark); }
 
 .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 20px 28px; margin: 20px 0 6px; }
-footer { margin-top: 28px; background: var(--ink); }
+footer { margin-top: 28px; }
 
 @media (max-width: 960px) {
   .slips, .labels, .checks { grid-template-columns: minmax(0, 1fr); }
 }
 @media (max-width: 600px) {
-  h1 { font-size: 40px; }
   .intro { flex-direction: column; align-items: flex-start; }
   .grinder { width: 200px; }
-  .panel { padding: 18px 14px; }
   .result { font-size: 20px; }
   .links { grid-template-columns: repeat(3, 1fr); }
 }

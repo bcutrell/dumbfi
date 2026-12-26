@@ -1,7 +1,7 @@
 // The race chart: two or three lines, one shared scale, percent since January.
 
 const NS = 'http://www.w3.org/2000/svg';
-const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+export const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
 export const percent = (x, digits = 1) => {
   const text = Math.abs(x * 100).toFixed(digits);
@@ -97,5 +97,3 @@ export function drawChart(host, series, { width = 930, height = 200 } = {}) {
 
   host.replaceChildren(root, tip);
 }
-
-export { MONTHS };

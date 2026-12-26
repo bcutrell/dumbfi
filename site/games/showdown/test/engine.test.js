@@ -5,7 +5,7 @@ import { ASSET_IDS, LEGENDS, MOVES, STRATEGIES, YEARS } from '../js/content.js';
 import { MARKET } from '../js/data.js';
 import { SOURCES } from '../js/sources.js';
 import {
-  FEE, START_CASH, difficulty, grow, isLocked, isOver, legendPath, newGame, offers, play, previewMove, summary,
+  FEE, START_CASH, difficulty, grow, isLocked, isOver, legendPath, newGame, offers, outcome, play, previewMove, summary,
 } from '../js/engine.js';
 
 const near = (a, b, tolerance = 1e-9) =>
@@ -104,9 +104,14 @@ test('doing nothing all year in the index ties with Bogle', () => {
     near(result.you, result.legend);
     near(result.you, result.lazy);
     near(result.you, compound(MARKET[year].stocks));
-    assert.equal(result.won, false);
+    assert.equal(result.verdict, 'tied');
+    assert.deepEqual(result.months, Array(12).fill('tied'));
     assert.equal(result.best, null);
   }
+});
+
+test('an outcome is won, lost or tied', () => {
+  assert.deepEqual([0.01, -0.01, 0.0004, 0].map((gap) => outcome(gap)), ['won', 'lost', 'tied', 'tied']);
 });
 
 test('Buffett follows Berkshire, and Dalio follows his recipe', () => {
@@ -144,6 +149,7 @@ test('difficulty reflects how the legend did that year', () => {
   assert.equal(difficulty(MARKET, 'buffett', 2000), 'Brutal');
   assert.equal(difficulty(MARKET, 'buffett', 1999), 'Easy');
   assert.equal(difficulty(MARKET, 'monkey', 2008), 'Random');
+  assert.equal(difficulty(MARKET, 'bogle', 2008), 'Easy'); // owning stocks is not beating them
 });
 
 test('every headline has a source', () => {

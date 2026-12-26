@@ -16,7 +16,11 @@ export function setMuted(value) {
 
 function note(frequency, start = 0, length = 0.08, type = 'square', volume = 0.04) {
   if (muted) return;
-  audio ??= new (window.AudioContext ?? window.webkitAudioContext)();
+  try {
+    audio ??= new (window.AudioContext ?? window.webkitAudioContext)();
+  } catch {
+    return; // no Web Audio in this browser, so play on in silence
+  }
   if (audio.state === 'suspended') audio.resume();
   const from = audio.currentTime + start;
   const tone = audio.createOscillator();

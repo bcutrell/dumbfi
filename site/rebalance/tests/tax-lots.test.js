@@ -13,7 +13,7 @@ const ago = (years, months = 0) => {
 const lot = (shares, costBasis, purchaseDate = new Date(0)) => ({ shares, costBasis, purchaseDate });
 const holding = (ticker, targetWeight, ...lots) => ({ ticker, targetWeight, lots });
 const config = (extra) => ({
-  taxRates: T.DEFAULT_TAX_RATES, lotSelector: T.fifo, asOf: now, minTradeSize: 0, ...extra,
+  lotSelector: T.fifo, asOf: now, minTradeSize: 0, ...extra,
 });
 const between = (got, low, high) => assert.ok(got > low && got < high, `${got} not in (${low}, ${high})`);
 
@@ -87,8 +87,11 @@ test("RebalanceGeneratesTrades", () => {
   between(trades.find((t) => t.ticker === "BND").amount, -3001, -2999);
 });
 test("RebalanceTaxCostVariesByLotSelector", () => {
-  const bill = (lotSelector) =>
-    T.totalTaxCost(T.rebalance(twoLots(), flatPrices, config({ lotSelector })));
+  const c = config();
+  const sale = T.rebalance(twoLots(), flatPrices, c).find((t) => t.ticker === "VTI");
+  const bill = (lotSelector) => T.sum(
+    T.planSale(twoLots()[0], -sale.shares, { ...c, lotSelector })
+      .map(({ lot, shares }) => T.taxCost({ ...lot, shares }, flatPrices.VTI, now, T.DEFAULT_TAX_RATES)));
   assert.ok(bill(T.highestCostFirst) < bill(T.fifo));
 });
 test("RebalanceNoTradesWhenBalanced", () =>
