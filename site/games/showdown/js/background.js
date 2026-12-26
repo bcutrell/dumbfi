@@ -19,7 +19,9 @@ void main() {
   gl_FragColor = vec4(color, 1.0);
 }`;
 
-export function startBackground(canvas, { pixel = 5 } = {}) {
+const PIXEL = 5; // screen pixels per painted pixel
+
+export function startBackground(canvas) {
   const gl = canvas.getContext('webgl', { antialias: false, alpha: false });
   if (!gl) return () => {}; // the plain CSS background shows instead
 
@@ -38,7 +40,6 @@ export function startBackground(canvas, { pixel = 5 } = {}) {
   gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
   gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
   gl.enableVertexAttribArray(0);
-  gl.bindAttribLocation(program, 0, 'p');
   gl.vertexAttribPointer(gl.getAttribLocation(program, 'p'), 2, gl.FLOAT, false, 0, 0);
   const at = Object.fromEntries(['size', 'time', 'a', 'b'].map((n) => [n, gl.getUniformLocation(program, n)]));
 
@@ -56,8 +57,8 @@ export function startBackground(canvas, { pixel = 5 } = {}) {
     gl.drawArrays(gl.TRIANGLES, 0, 3);
   }
   function resize() {
-    canvas.width = Math.ceil(innerWidth / pixel);
-    canvas.height = Math.ceil(innerHeight / pixel);
+    canvas.width = Math.ceil(innerWidth / PIXEL);
+    canvas.height = Math.ceil(innerHeight / PIXEL);
     gl.viewport(0, 0, canvas.width, canvas.height);
     draw(last);
   }

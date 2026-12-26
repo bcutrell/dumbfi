@@ -87,9 +87,9 @@ function paint(name) {
 }
 
 /** A canvas holding the sprite. Decorative: the text beside it carries the meaning. */
-export function sprite(name, className = '') {
+export function sprite(name) {
   const canvas = paint(name);
-  canvas.className = `sprite ${className}`;
+  canvas.className = 'sprite';
   canvas.setAttribute('aria-hidden', 'true');
   return canvas;
 }

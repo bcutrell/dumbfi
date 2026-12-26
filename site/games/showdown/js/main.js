@@ -5,8 +5,9 @@ import { startBackground } from './background.js';
 import { MONTHS, drawChart, percent } from './chart.js';
 import { ASSETS, ASSET_IDS, LEGENDS, MOVES, STRATEGIES, YEARS } from './content.js';
 import { MARKET } from './data.js';
+import { el } from './dom.js';
 import {
-  EVEN, START_CASH, canDouble, difficulty, isLocked, isOver, newGame, offers, outcome, play, previewMove, summary,
+  START_CASH, difficulty, isLocked, isOver, newGame, offers, outcome, play, previewMove, summary,
 } from './engine.js';
 import { isMuted, setMuted, sound } from './sound.js';
 
@@ -25,18 +26,6 @@ const money = (x) => `$${Math.round(x).toLocaleString('en-US')}`;
 const surname = (id) => (LEGENDS[id].random ? 'Monkey' : LEGENDS[id].name.split(' ').at(-1));
 const share = (x) => `${Math.round(x * 100)}%`;
 const LONG_MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
-
-function el(tag, props = {}, ...children) {
-  const node = document.createElement(tag);
-  for (const [key, value] of Object.entries(props)) {
-    if (key.startsWith('on')) node.addEventListener(key.slice(2), value);
-    else if (key === 'style') for (const [k, v] of Object.entries(value)) node.style.setProperty(k, v);
-    else if (value === true) node.setAttribute(key, '');
-    else if (value !== false && value != null) node.setAttribute(key === 'cls' ? 'class' : key, value);
-  }
-  node.append(...children.flat().filter((c) => c != null && c !== false));
-  return node;
-}
 
 // Takes up the room of its biggest alternative, so swapping the text never moves
 // what is around it. The alternatives are invisible.
@@ -231,6 +220,9 @@ function chartBox(game, withLazy) {
     plot);
 }
 
+const scoreBox = (name, big, small, color) =>
+  el('div', { cls: 'score', style: { '--c': color } }, el('small', {}, name), el('b', {}, big), el('small', {}, small));
+
 function sidebar(game, resolved) {
   const { months } = summary(game);
   const you = game.values.at(-1);
@@ -239,10 +231,7 @@ function sidebar(game, resolved) {
   const showing = resolved ? game.month - 1 : game.month;
   const even = outcome(lead) === 'tied';
   const score = (name, value, color) =>
-    el('div', { cls: 'score', style: { '--c': color } },
-      el('small', {}, name),
-      el('b', {}, money(value)),
-      el('small', {}, `${percent(value / START_CASH - 1)} this year`));
+    scoreBox(name, money(value), `${percent(value / START_CASH - 1)} this year`, color);
 
   return el('aside', { cls: 'panel side' },
     el('div', { cls: 'versus' }, sprite(game.legendId),
@@ -327,7 +316,7 @@ function turnScreen(game) {
 
   const preview = (id) => {
     showing = id;
-    mix.preview(id && previewMove(game.weights, id, { doubled: doubled && canDouble(id), start: game.start }));
+    mix.preview(id && previewMove(game.weights, id, { doubled, start: game.start }));
   };
 
   const cards = offers(game).map((id, i) => {
@@ -371,13 +360,16 @@ function turnScreen(game) {
   headline.focus({ preventScroll: true });
 }
 
+const played = (turn) => `${MOVES[turn.moveId].name}${turn.doubled ? ' ×2' : ''}`;
+const madeOrCost = (turn) => (turn.edge > 0 ? 'made' : 'cost');
+/** The return of month `i` (0 to 11), from a list of month-end values. */
+const monthReturn = (values, i) => values[i + 1] / values[i] - 1;
+
 function resultScreen(game) {
   const turn = game.log.at(-1);
-  const at = game.values.length - 1;
-  const mine = game.values[at] / game.values[at - 1] - 1;
-  const theirs = game.legend[at] / game.legend[at - 1] - 1;
-  const month = outcome(mine - theirs);
-  const move = MOVES[turn.moveId];
+  const mine = monthReturn(game.values, turn.month);
+  const theirs = monthReturn(game.legend, turn.month);
+  const month = summary(game).months.at(-1);
   const traded = turn.moveId !== 'hold' && Math.abs(turn.edge) >= 1;
   const next = () => {
     sound.click();
@@ -398,18 +390,18 @@ function resultScreen(game) {
       sidebar(game, true),
       el('div', { cls: 'table' },
         newsBox(game,
-          `End of ${LONG_MONTHS[turn.month]} · You played ${move.name}${turn.doubled ? ' ×2' : ''}`,
+          `End of ${LONG_MONTHS[turn.month]} · You played ${played(turn)}`,
           el('h2', {}, heading),
           [
             month !== 'tied' && el('span', { cls: month === 'won' ? 'good' : 'bad' }, month === 'won' ? '▲ Month won. ' : '▼ Month lost. '),
-            traded && `That card ${turn.edge > 0 ? 'made' : 'cost'} you ${money(Math.abs(turn.edge))} compared with doing nothing.`,
+            traded && `That card ${madeOrCost(turn)} you ${money(Math.abs(turn.edge))} compared with doing nothing.`,
           ].filter(Boolean)),
         chartBox(game),
         mixPanel(turn.mix, turn).node,
         el('div', { cls: 'hand' }, hand, button))),
     { enter: next, ' ': next },
   );
-  live.textContent = `${heading}. You have ${money(game.values[at])}.`;
+  live.textContent = `${heading}. You have ${money(game.values.at(-1))}.`;
   ASSET_IDS.forEach((id, i) => setTimeout(() => sound.score(turn.returns[id] >= 0, i), i * 110));
   button.focus({ preventScroll: true });
 }
@@ -418,7 +410,7 @@ function lesson(game, result) {
   if (result.trades === 0) return 'You did nothing all year.';
   const gap = result.you - result.lazy;
   const points = `${Math.abs(gap * 100).toFixed(1)} points`;
-  if (Math.abs(gap) < EVEN) return 'Your trades made no real difference.';
+  if (outcome(gap) === 'tied') return 'Your trades made no real difference.';
   return gap > 0
     ? `Your trades beat doing nothing by ${points}.`
     : `Doing nothing would have beaten your trades by ${points}.`;
@@ -442,9 +434,8 @@ function endScreen(game) {
   sound[ending.sound]();
 
   const card = (turn, label) => turn && el('p', {},
-    `${label}: ${MOVES[turn.moveId].name}${turn.doubled ? ' ×2' : ''} in ${LONG_MONTHS[turn.month]}, which ${turn.edge > 0 ? 'made' : 'cost'} ${money(Math.abs(turn.edge))} that month.`);
-  const final = (name, value, color) => el('div', { cls: 'score', style: { '--c': color } },
-    el('small', {}, name), el('b', {}, percent(value)), el('small', {}, money(START_CASH * (1 + value))));
+    `${label}: ${played(turn)} in ${LONG_MONTHS[turn.month]}, which ${madeOrCost(turn)} ${money(Math.abs(turn.edge))} that month.`);
+  const final = (name, value, color) => scoreBox(name, percent(value), money(START_CASH * (1 + value)), color);
 
   const recap = [
     `Trust Me Bro Backtests: ${game.year} vs ${legend.name}`,
@@ -490,9 +481,9 @@ function endScreen(game) {
           el('thead', {}, el('tr', {}, ['Month', 'Card', 'You', surname(game.legendId), 'Card effect'].map((t) => el('th', { scope: 'col' }, t)))),
           el('tbody', {}, game.log.map((turn, i) => el('tr', {},
             el('td', {}, MONTHS[i]),
-            el('td', {}, `${MOVES[turn.moveId].name}${turn.doubled ? ' ×2' : ''}`),
-            el('td', {}, percent(game.values[i + 1] / game.values[i] - 1)),
-            el('td', {}, percent(game.legend[i + 1] / game.legend[i] - 1)),
+            el('td', {}, played(turn)),
+            el('td', {}, percent(monthReturn(game.values, i))),
+            el('td', {}, percent(monthReturn(game.legend, i))),
             el('td', {}, `${turn.edge < -0.5 ? '-' : ''}${money(Math.abs(turn.edge))}`)))))))),
   );
   title.focus({ preventScroll: true });

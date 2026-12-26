@@ -10,4 +10,8 @@ test:
 game-data:
 	python3 scripts/build_game_data.py
 
-.PHONY: site test game-data
+# Redraws the pixel font
+font:
+	python3 scripts/build_font.py
+
+.PHONY: site test game-data font

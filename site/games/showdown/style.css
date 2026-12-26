@@ -11,11 +11,8 @@
   --muted: #b9c9c9;
   --red: #e0503f;
   --red-deep: #c23f2f; /* red behind white text */
-  --blue: #3987e5;
   --gold: #f0b23a;
   --green: #3fa66b;
-  --orange: #d9702b;
-  --purple: #8a6bc9;
   --you: #d9702b;
   --legend: #3987e5;
   --shadow: 0 6px 0 rgb(0 0 0 / 0.35);
@@ -174,7 +171,6 @@ main {
 .card .art .sprite { width: 96px; height: 96px; }
 .card .art.full .sprite { width: 100%; height: auto; }
 .card .text { flex: 1; }
-.card .bars { width: 100%; text-align: left; }
 .grade { padding: 1px 12px; border-radius: 6px; color: #fff; background: #5c6870; }
 .grade.easy { background: #27704a; }
 .grade.fair { background: #24559a; }
@@ -214,8 +210,8 @@ main {
 .score b { display: block; font-size: 30px; line-height: 1.1; font-weight: 400; }
 .score small, .muted { font-size: 20px; color: var(--muted); }
 .lead { text-align: center; border-radius: 8px; padding: 8px; background: var(--deep); }
-.lead.up { background: #27704a; }
-.lead.down { background: #a83229; }
+.lead.up, .pop.up { background: #27704a; }
+.lead.down, .pop.down { background: #a83229; }
 
 .table { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
 .news {
@@ -275,8 +271,6 @@ main {
   animation-delay: calc(var(--i) * 110ms);
   z-index: 2;
 }
-.pop.up { background: #27704a; }
-.pop.down { background: #a83229; }
 @keyframes pop { from { transform: scale(0.2) rotate(-20deg); opacity: 0; } 70% { transform: scale(1.25) rotate(5deg); } }
 
 .hand { display: flex; gap: 14px; justify-content: center; align-items: stretch; }

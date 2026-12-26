@@ -17,7 +17,7 @@ export const LEGENDS = {
     tag: 'The Oracle',
     blurb: 'Buys good companies and holds them for decades.',
     how: "You play against the real Berkshire Hathaway share price.",
-    series: 'berkshire',
+    mix: { berkshire: 1 },
   },
   dalio: {
     name: 'Ray Dalio',
@@ -31,14 +31,14 @@ export const LEGENDS = {
     tag: 'The Haystack',
     blurb: 'Buys the whole market and never trades.',
     how: "You play against the Vanguard 500 index fund he created.",
-    series: 'stocks',
+    mix: { stocks: 1 },
   },
   wood: {
     name: 'Cathie Wood',
     tag: 'The Futurist',
     blurb: 'Bets big on robots, rockets and gene editing.',
     how: "You play against the real ARK Innovation ETF. It launched in late 2014, so older years are locked.",
-    series: 'ark',
+    mix: { ark: 1 },
     firstYear: 2015,
   },
   monkey: {

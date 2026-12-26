@@ -66,9 +66,10 @@
 
   function lotCard(holding, lot) {
     const quarters = moves.sells[lot.id] ?? 0;
-    const gain = (holding.price - lot.costBasis) * lot.shares;
-    const rate = Desk.daysToLongTerm(lot) > 0 ? "35%" : "15%";
-    const kind = gain < 0 ? "loss" : rate === "35%" ? "high" : "low";
+    const gain = TaxLots.unrealizedGain(lot, holding.price);
+    const longTerm = TaxLots.isLongTerm(lot, Desk.TODAY);
+    const rate = longTerm ? "15%" : "35%";
+    const kind = gain < 0 ? "loss" : longTerm ? "low" : "high";
     const selling = quarters ? `Selling ${count((lot.shares * quarters) / Desk.QUARTERS)}` : `Keep ${lot.shares}`;
     const result = `${gain < 0 ? "Down" : "Up"} ${money(Math.abs(gain))}`;
     return `<button type="button" id="lot-${lot.id}" class="lot ${kind} ${quarters ? "picked" : ""}" ${holding.locked ? "disabled" : ""}
@@ -94,7 +95,7 @@
           <span>Buy ${money(steps * Desk.BUY_STEP)}</span>
           <button type="button" id="more-${ticker}" class="choice" aria-label="Buy $1,000 more">+</button>
         </div>`;
-    return `<article class="panel pile-row ${holding.locked ? "locked" : ""}">
+    return `<article class="panel pile-row">
       ${sprite(SPRITES[ticker])}
       <div>${heading(name, row)}
         <div class="price"><p>${money(holding.price)} a share today</p>
@@ -121,7 +122,7 @@
     }
     if (!bill.sold) return "Tap a card. I'm hungry.";
     if (bill.tax === 0) return "Zero? I'm starving.";
-    if (bill.tax <= par + 0.5) return "Is that it?";
+    if (Desk.matchesPar(bill, par)) return "Is that it?";
     return bill.tax > LEVELS[index].good ? "A feast! Keep going." : "A light lunch.";
   }
 
@@ -131,7 +132,7 @@
     const all = [...result.rows, result.cash];
     const fine = all.filter((r) => r.ok).length;
     const earned = Desk.stars(g.level, result, par);
-    render($("raccoon"), raccoon(bill.sold && bill.tax <= par + 0.5 ? "sad" : bill.tax > g.level.good ? "happy" : "calm"));
+    render($("raccoon"), raccoon(bill.sold && Desk.matchesPar(bill, par) ? "sad" : bill.tax > g.level.good ? "happy" : "calm"));
     $("quip").textContent = quip(result, par);
     render($("lines"), billLines(bill));
     $("total").textContent = money(bill.tax);

@@ -5,7 +5,7 @@ import { ASSET_IDS, LEGENDS, MOVES, STRATEGIES, YEARS } from './content.js';
 export const START_CASH = 1_000_000;
 export const FEE = 0.001; // 0.1% of whatever changes hands, as in the first DumbFi game
 export const DOUBLES = 3; // double-downs per year
-export const EVEN = 0.0005; // returns closer than this show as the same number
+const EVEN = 0.0005; // returns closer than this show as the same number
 
 const fill = (weights) => Object.fromEntries(ASSET_IDS.map((id) => [id, weights[id] ?? 0]));
 
@@ -40,7 +40,7 @@ export function previewMove(weights, moveId, { doubled = false, start } = {}) {
   return next;
 }
 
-export const canDouble = (moveId) => Boolean(MOVES[moveId].amount);
+const canDouble = (moveId) => Boolean(MOVES[moveId].amount);
 
 /** Share of the portfolio that has to be sold to get from one mix to another. */
 export const turnover = (before, after) =>
@@ -65,7 +65,7 @@ export function legendPath(market, legendId, year, seed) {
   const values = [START_CASH];
   const random = seededRandom(seed);
   const pick = () => ASSET_IDS[Math.floor(random() * ASSET_IDS.length)];
-  let mix = legend.mix ?? (legend.series ? { [legend.series]: 1 } : fill({ [pick()]: 0.5 }));
+  let mix = legend.mix ?? fill({ [pick()]: 0.5 });
   if (legend.random) mix[pick()] += 0.5;
 
   for (let month = 0; month < 12; month++) {
@@ -92,7 +92,7 @@ export function difficulty(market, legendId, year) {
   if (LEGENDS[legendId].random) return 'Random';
   const theirs = legendPath(market, legendId, year, 1).at(-1) / START_CASH;
   // The margin keeps rounding from letting Bogle beat stocks, which he owns.
-  const beat = ASSET_IDS.filter((id) => theirs > market[year][id].reduce((v, r) => v * (1 + r), 1) + 1e-9).length;
+  const beat = ASSET_IDS.filter((id) => outcome(theirs - market[year][id].reduce((v, r) => v * (1 + r), 1), 1e-9) === 'won').length;
   return beat === 6 ? 'Brutal' : beat === 5 ? 'Hard' : beat >= 3 ? 'Fair' : 'Easy';
 }
 
@@ -101,7 +101,6 @@ export function newGame(market, { legendId, strategyId, year, seed = 1 }) {
   const start = fill(STRATEGIES[strategyId].weights);
   return {
     legendId,
-    strategyId,
     year,
     start,
     weights: start,
@@ -148,11 +147,8 @@ export function play(market, game, moveId, doubled = false) {
         month: game.month,
         moveId,
         doubled: double,
-        before: game.weights,
         mix,
         returns,
-        fee,
-        change: next - value,
         // What this one decision was worth that month, compared with not trading.
         edge: next - untouched,
       },
