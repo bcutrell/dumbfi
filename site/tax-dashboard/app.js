@@ -74,7 +74,7 @@
     $("total").textContent = s ? dollars(s.profit) : "--";
     $("quip").textContent = s ? quip(s) : `You haven't bought this yet. You buy it on ${day(lot.bought, { month: "long", day: "numeric" })}.`;
     $("age").textContent = !s ? "" : s.daysToLongTerm
-      ? `Short term. ${s.daysToLongTerm} more sleeps until it's long term.`
+      ? `Short term. ${s.daysToLongTerm} more days until it's long term.`
       : "Long term, so it usually gets a lower tax rate.";
   }
 

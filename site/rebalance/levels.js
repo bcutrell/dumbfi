@@ -11,7 +11,7 @@ const LEVELS = [
     client: "Gary the Garden Gnome",
     title: "Too much cheese",
     story: "Moon cheese had a big year and now it's too much of Gary's portfolio. Get every pile back within its limits.",
-    lesson: "You only have to get inside the limit, not hit the target exactly. Selling less means less tax, but the pile may drift out again sooner.",
+    lesson: "You only have to get inside the limit. Selling less means less tax.",
     cash: { start: 2000, target: 5, band: 5 },
     holdings: [
       { ticker: "MOON", target: 30, band: 5, lots: [[200, 40, "36m"], [200, 80, "20m"]] },
@@ -25,8 +25,8 @@ const LEVELS = [
     id: "ghost",
     client: "Brenda, a Ghost",
     title: "Age before beauty",
-    story: "Brenda has been dead for 200 years, so she's in no hurry. She bought her cheese at three different times, and one lot looks cheaper to sell than it is.",
-    lesson: "The priciest lot has the smallest gain per share, but not always the smallest tax bill. Lots held a year or less are taxed at the higher rate.",
+    story: "Brenda bought her cheese at three different times. One lot looks cheaper to sell than it is.",
+    lesson: "The smallest gain isn't always the smallest bill. Lots held a year or less are taxed at the higher rate.",
     cash: { start: 2000, target: 3, band: 3 },
     holdings: [
       { ticker: "MOON", target: 28, band: 4, lots: [[160, 50, "30m"], [100, 85, "5m"], [120, 70, "13m"]] },
@@ -59,7 +59,7 @@ const LEVELS = [
     client: "Count Spreadsheet",
     title: "The haunted timeshare",
     story: "The Count wants $12,000 for a coffin upgrade. Some of his money is locked in a fund until next year.",
-    lesson: "You can't trade a locked holding, but it still counts toward the total. When cash leaves, it becomes a bigger share of what's left.",
+    lesson: "You can't trade a locked holding, but it still counts toward the total.",
     request: { amount: 12000, item: "coffin upgrade" },
     cash: { start: 4000, target: 3, band: 3 },
     holdings: [
@@ -76,7 +76,7 @@ const LEVELS = [
     client: "Yolanda Yeti",
     title: "Laundry day",
     story: "Yolanda's socks are down, so she has a loss to use. But she bought more socks 12 days ago.",
-    lesson: "If you sell at a loss and buy the same shares within 30 days, before or after, that's a wash sale. The loss doesn't count now. It gets added to the cost of the new shares.",
+    lesson: "If you sell at a loss and buy the same shares within 30 days, before or after, that's a wash sale. The loss doesn't count now.",
     cash: { start: 1000, target: 3, band: 3 },
     holdings: [
       { ticker: "MOON", target: 27, band: 4, lots: [[200, 55, "25m"], [180, 72, "7m"]] },
@@ -92,7 +92,7 @@ const LEVELS = [
     client: "Doug, Regional Wizard",
     title: "The full raccoon",
     story: "Doug needs $15,000 for a tower roof. He has tight limits, a locked timeshare, socks he just bought, and a cheese lot that's about a week short of the lower tax rate.",
-    lesson: "Real portfolios often have all of these problems at once. Check the limits, the locked money, how long you've held each lot, and recent purchases before you sell.",
+    lesson: "Before you sell, check the limits, how long you've held each lot, and what you bought recently.",
     request: { amount: 15000, item: "tower roof" },
     cash: { start: 5000, target: 3, band: 3 },
     holdings: [

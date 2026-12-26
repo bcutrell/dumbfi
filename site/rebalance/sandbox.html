@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Free play: Rebalance Rumble | DumbFi</title>
-<meta name="description" content="Rebalance a pretend portfolio and see the tax bill. A toy, not tax advice.">
+<meta name="description" content="Rebalance a pretend portfolio and see the tax bill.">
 <link rel="canonical" href="https://bcutrell.github.io/dumbfi/rebalance/sandbox.html">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="DumbFi">
 <meta property="og:title" content="Free play: Rebalance Rumble | DumbFi">
-<meta property="og:description" content="Rebalance a pretend portfolio and see the tax bill. A toy, not tax advice.">
+<meta property="og:description" content="Rebalance a pretend portfolio and see the tax bill.">
 <meta property="og:url" content="https://bcutrell.github.io/dumbfi/rebalance/sandbox.html">
 <meta property="og:image" content="https://bcutrell.github.io/dumbfi/assets/previews/rumble.png">
 <meta property="og:image:width" content="1200">
@@ -33,7 +33,7 @@
   <div class="stage">
     <section class="panel" aria-labelledby="mix-title">
       <h2 id="mix-title">1. Pick your targets</h2>
-      <p class="hint">The bar shows what you own. The slider sets what you want. Anything left over stays in cash.</p>
+      <p class="hint">The bar is what you own. The slider is what you want.</p>
       <div id="holdings"></div>
       <p id="wonk" class="wonk"></p>
       <p id="message" class="message" role="status"></p>
@@ -53,13 +53,13 @@
 
   <section class="panel" aria-labelledby="order-title">
     <h2 id="order-title">2. Choose which shares to sell first</h2>
-    <p class="hint">Shares bought at different times are called tax lots. Which ones you sell changes the bill.</p>
+    <p class="hint">Which shares you sell changes the bill.</p>
     <div id="selectors" class="selectors" role="group" aria-labelledby="order-title"></div>
   </section>
 
   <section class="panel" aria-labelledby="mess-title">
     <h2 id="mess-title">3. Mess with time and markets</h2>
-    <p class="hint">Hold a lot for more than a year and its tax rate drops from 35% to 15%. Prices don't move while you wait.</p>
+    <p class="hint">After more than a year, the tax rate drops from 35% to 15%.</p>
     <div class="tools">
       <button id="wait" class="choice" type="button">Nap for 1 month</button>
       <span id="date" class="date"></span>
@@ -72,7 +72,7 @@
 
   <section class="panel" aria-labelledby="lots-title">
     <h2 id="lots-title">Your tax lots</h2>
-    <p class="hint">Red stripes show what this rebalance would sell.</p>
+    <p class="hint">Each lot is shares bought at one time. Red stripes are what you'd sell.</p>
     <div id="lots" class="lots"></div>
   </section>
 
@@ -85,15 +85,15 @@
     <h2 id="learn-title">How the tax works</h2>
     <div class="facts">
       <div><h3>Only profit is taxed</h3><p>Sell $1,000 of stock that cost you $900 and you're taxed on $100.</p></div>
-      <div><h3>Waiting lowers the rate</h3><p>You need to hold for more than a year. Exactly one year still counts as short-term.</p></div>
-      <div><h3>Priciest first isn't always best</h3><p>It gives the smallest gain but ignores how long you held the shares. An older, cheaper lot can cost less tax.</p></div>
-      <div><h3>Losses cancel gains</h3><p>Sell a loser with a winner and you're taxed on the difference. In the US, up to $3,000 a year of leftover loss can reduce other income. The rest carries over to later years.</p></div>
+      <div><h3>Waiting lowers the rate</h3><p>Hold for more than a year. Exactly one year doesn't count.</p></div>
+      <div><h3>Priciest first isn't always best</h3><p>An older, cheaper lot can cost less tax.</p></div>
+      <div><h3>Losses cancel gains</h3><p>Sell a loser with a winner and you're taxed on the difference.</p></div>
     </div>
   </section>
 </main>
 
 <footer class="band">
-  <p><strong>This is not financial or tax advice. It's not even good comedy.</strong> The companies and tax rates are made up. The math skips state taxes, income brackets, trading costs and wash sales, and unused losses don't carry over to the next bill. For real money, ask a tax pro.</p>
+  <p>This is not financial advice.</p>
 </footer>
 <script src="../assets/swirl.js"></script>
 <script src="tax-lots.js"></script>

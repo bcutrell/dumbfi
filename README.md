@@ -1,6 +1,6 @@
 # DumbFi
 
-A goofy collection of finance games and tools. You might learn something by accident.
+A goofy collection of finance games and tools.
 
 ![The DumbFi home page](docs/home-page.png)
 
@@ -43,4 +43,4 @@ This site grew out of earlier Python and Go experiments. The [last version with 
 
 ## Disclaimer
 
-This is not financial advice. It's not even good comedy.
+This is not financial advice.

@@ -87,10 +87,10 @@ function titleScreen() {
       el('h1', { 'aria-label': 'Trust Me Bro Backtests' }, words),
       el('div', { cls: 'fan' }, Object.keys(LEGENDS).map((id, i) =>
         el('div', { cls: 'mini', style: { '--i': i } }, sprite(id)))),
-      el('p', {}, 'You start with $1,000,000 in a real year from history. Read a headline and play a card each month. Finish the year with more money than your opponent.'),
+      el('p', {}, 'You start with $1,000,000 in a real year. Play one card a month and finish with more money than your opponent.'),
       button,
       total > 0 && el('p', { cls: 'muted' }, `Trophies: ${total}`),
-      el('p', { cls: 'muted' }, "This is not financial advice. It's not even good comedy. The people pictured have nothing to do with it.")),
+      el('p', { cls: 'muted' }, 'This is not financial advice.')),
   );
   button.focus({ preventScroll: true });
 }
@@ -156,7 +156,6 @@ function strategyScreen() {
       },
       el('span', { cls: 'name' }, strategy.name),
       el('span', { cls: 'art' }, sprite(id)),
-      el('span', { cls: 'text' }, strategy.blurb),
       el('span', { cls: 'tag' }, Object.entries(strategy.weights)
         .map(([asset, w]) => `${share(w)} ${ASSETS[asset].name.toLowerCase()}`).join(', ')))),
   });
@@ -324,7 +323,7 @@ function turnScreen(game) {
         el('div', { cls: 'news' }, el('div', {},
           el('div', { cls: 'kicker' }, `The Daily Dumb · Start of ${LONG_MONTHS[game.month]} ${game.year}`),
           headline,
-          el('p', {}, news.sub))),
+          news.sub && el('p', {}, news.sub))),
         chartBox(game),
         mix.node,
         el('div', { cls: 'hand' }, cards.map((c) => c.card), double))),
@@ -332,12 +331,6 @@ function turnScreen(game) {
   );
   headline.focus({ preventScroll: true });
 }
-
-const REACTIONS = {
-  up: ['Nice.', 'Good call.', 'Tell everyone.', 'Might have been luck.'],
-  down: ['Ouch.', "It's only pretend money.", 'Tell no one.', 'Blame the news.'],
-  even: ['Call it a tie.'],
-};
 
 function resultScreen(game) {
   const turn = game.log.at(-1);
@@ -354,7 +347,6 @@ function resultScreen(game) {
     else turnScreen(game);
   };
   const button = el('button', { cls: 'btn blue', onclick: next }, isOver(game) ? 'See results' : `On to ${MONTHS[game.month]}`);
-  const quip = REACTIONS[mood][game.month % REACTIONS[mood].length];
   const heading = `You ${percent(mine)} · ${surname(game.legendId)} ${percent(theirs)}`;
 
   show(
@@ -367,8 +359,8 @@ function resultScreen(game) {
           el('p', {},
             mood !== 'even' && el('span', { cls: mood === 'up' ? 'good' : 'bad' }, mood === 'up' ? '▲ Month won. ' : '▼ Month lost. '),
             traded
-            ? `That card ${turn.edge > 0 ? 'made' : 'cost'} you ${money(Math.abs(turn.edge))} compared with doing nothing. `
-            : '', quip)), button),
+            ? `That card ${turn.edge > 0 ? 'made' : 'cost'} you ${money(Math.abs(turn.edge))} compared with doing nothing.`
+            : '')), button),
         chartBox(game),
         mixPanel(turn.mix, turn).node)),
     { enter: next, ' ': next },
@@ -379,13 +371,13 @@ function resultScreen(game) {
 }
 
 function lesson(game, result) {
-  if (result.trades === 0) return 'You did nothing all year. Some people pay a professional for that.';
+  if (result.trades === 0) return 'You did nothing all year.';
   const gap = result.you - result.lazy;
   const points = `${Math.abs(gap * 100).toFixed(1)} points`;
   if (Math.abs(gap) < 0.0005) return 'Your trades made no real difference.';
   return gap > 0
-    ? `Your trades beat doing nothing by ${points}. Play again to see if it was luck.`
-    : `Doing nothing would have beaten your trades by ${points}. This happens to professionals too.`;
+    ? `Your trades beat doing nothing by ${points}.`
+    : `Doing nothing would have beaten your trades by ${points}.`;
 }
 
 function endScreen(game) {
@@ -468,7 +460,7 @@ function setupAbout() {
       el('li', {}, 'Headlines are about real events, in our own words. Each one was public by the first few days of its month. ',
         el('a', { href: 'headlines.html' }, 'See the sources')),
     ),
-    el('p', {}, "You pay a 0.1% fee on each trade and no taxes. Please don't quit your job if you win."),
+    el('p', {}, "You pay a 0.1% fee on each trade and no taxes. The people pictured have nothing to do with this game."),
     el('form', { method: 'dialog' }, el('button', { cls: 'btn small' }, 'Got it')));
   document.getElementById('numbers').addEventListener('click', () => about.showModal());
 }

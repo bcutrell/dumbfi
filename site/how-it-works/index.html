@@ -30,7 +30,7 @@
   <div class="intro">
     <div>
       <h1>How the sausage is made</h1>
-      <p>Where the numbers come from, how we test the math, what we simplified, and who built it.</p>
+      <p>Where the numbers come from and how the site was built.</p>
     </div>
     <svg class="grinder" viewBox="0 0 34 24" aria-hidden="true">
       <path fill="#26262f" d="M5 5h16v2h-1v2h-2v2h7v9h-7v4H8v-4H6v-9h2V9H6V7H5z"/>
@@ -62,7 +62,7 @@
 
   <section class="tests" aria-labelledby="tests-title">
     <h2 id="tests-title">2. The tests</h2>
-    <p>We give the code problems we already know the answer to and check that it gets them right. Here are three from Rebalance Rumble. Each one sells 100 shares that cost $50 each.</p>
+    <p>We check the code against answers we already know. Here are three from Rebalance Rumble. Each one sells 100 shares that cost $50 each.</p>
     <div class="slips">
       <div class="slip">
         <h3>Held two years</h3>
@@ -95,21 +95,21 @@
     <div class="checks">
       <div>
         <h3>Rebalancing</h3>
-        <p>A rebalance has to hit its targets without losing or creating money, and leave a balanced portfolio alone. For each client, a test also tries every way to sell the cards in quarters, to check that the raccoon's tax bill is the lowest possible.</p>
+        <p>For each client, a test tries every way to sell the cards, to check that the raccoon's tax bill is the lowest possible.</p>
         <p><a href="https://github.com/bcutrell/dumbfi/blob/main/site/rebalance/tests/levels.test.js">Read the level tests</a> or <a href="https://github.com/bcutrell/dumbfi/blob/main/site/rebalance/tests/tax-lots.test.js">the rebalancing tests</a></p>
       </div>
       <div>
         <h3>Tax lots</h3>
-        <p>Two bags with the same number of Apple shares, checked on the same day, must show $674 and $183 of profit. Shares held for exactly one year must still count as short term.</p>
+        <p>The two Apple bags must show $674 and $183 of profit at the end of the year.</p>
         <p><a href="https://github.com/bcutrell/dumbfi/blob/main/site/tax-dashboard/tests/lots.test.js">Read the tax lot tests</a></p>
       </div>
       <div>
         <h3>The game</h3>
-        <p>Ten full-year returns must be within half a percentage point of known figures. If you hold only stocks and never trade, you must tie with Jack Bogle.</p>
+        <p>Ten full-year returns must be within half a percentage point of known figures.</p>
         <p><a href="https://github.com/bcutrell/dumbfi/blob/main/site/games/showdown/test/engine.test.js">Read the game tests</a></p>
       </div>
     </div>
-    <p class="catch">The tests run every time the site is published, and a failure stops the update. They can still miss a mistake if we misunderstood a rule in the first place.</p>
+    <p class="catch">If a test fails, the site doesn't update.</p>
   </section>
 
   <section aria-labelledby="filler-title">
@@ -124,7 +124,7 @@
         </ul>
         <h4>Simplified</h4>
         <ul>
-          <li>You get one move a month, and we only use month-end prices. Oil fell below zero on April 20, 2020, but recovered by month end, so the game misses it.</li>
+          <li>Only month-end prices are used, so the game misses oil going below zero in April 2020.</li>
           <li>Dalio's real fund is private, so he follows his published All Weather mix, with oil in place of commodities.</li>
           <li>Gold and oil use market prices. A real fund's returns would be a bit different.</li>
           <li>Tech is the Nasdaq, without dividends.</li>
@@ -136,19 +136,18 @@
         <h3>Rebalance Rumble</h3>
         <h4>Real</h4>
         <ul>
-          <li>You're only taxed on profit.</li>
           <li>Shares held for more than a year get a lower rate.</li>
           <li>Which shares you sell changes the bill.</li>
-          <li>Losses cancel gains. Short-term and long-term are added up separately first, then a loss in one cancels gains in the other.</li>
-          <li>If you sell at a loss within 30 days of buying more, you can't use that loss yet. That's a wash sale. The client levels include it.</li>
+          <li>Losses cancel gains.</li>
+          <li>The client levels include wash sales.</li>
         </ul>
         <h4>Simplified</h4>
         <ul>
-          <li>The clients, companies, prices and news are made up. So is the raccoon.</li>
+          <li>The clients, companies, prices and news are made up.</li>
           <li>Everyone pays 35% on short-term profit and 15% on long-term. Real rates depend on your income.</li>
-          <li>There are no state taxes, and free play ignores wash sales. Leftover losses are shown but never used. In real life, up to $3,000 a year can reduce other income, like your pay.</li>
-          <li>Each client's level is one day, so you can't wait for a lower rate. The tax isn't taken out of the portfolio.</li>
-          <li>Trading is free. In the client levels you sell in quarters of a card and buy in $1,000 steps. Free play can trade part of a share.</li>
+          <li>There are no state taxes, and leftover losses aren't used. In real life, up to $3,000 a year can reduce other income. Free play ignores wash sales.</li>
+          <li>The tax isn't taken out of the portfolio.</li>
+          <li>Trading is free.</li>
         </ul>
       </article>
       <article class="label">
@@ -162,19 +161,17 @@
         <ul>
           <li>The purchases are made up.</li>
           <li>Prices are adjusted for dividends, so they can be a little lower than the real price that day.</li>
-          <li>Each brick is about $100, so the stacks are rounded. The receipt is rounded to the dollar.</li>
-          <li>You see one day a month. December stops on the 30th because our data does.</li>
+          <li>The brick stacks are rounded to about $100.</li>
           <li>It shows profit, but not the tax bill.</li>
         </ul>
       </article>
     </div>
-    <p>The news ticker on the home page is all made up.</p>
   </section>
 
   <section class="panel kitchen" aria-labelledby="ai-title">
     <h2 id="ai-title">4. Who turned the crank</h2>
     <p class="lead">Finance ideas I've been tinkering with for years, supercharged by Claude.</p>
-    <p>Claude, an AI made by Anthropic, wrote the code, the pixel art, most of the jokes and this page. It also wrote the tests, so it was grading its own homework. If something looks wrong, please tell me.</p>
+    <p>Claude, an AI made by Anthropic, wrote the code, the pixel art, most of the jokes and this page. It also wrote the tests.</p>
     <p class="actions">
       <a class="btn btn-red" href="https://github.com/bcutrell/dumbfi/issues/new">Report a mistake</a>
       <a href="https://github.com/bcutrell/dumbfi">See all the code</a>
@@ -183,7 +180,7 @@
 </main>
 
 <footer class="band">
-  <p><strong>This is not financial or tax advice. It's not even good comedy.</strong></p>
+  <p>This is not financial advice.</p>
 </footer>
 </body>
 </html>
