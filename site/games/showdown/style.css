@@ -58,6 +58,10 @@ body {
   overflow: hidden;
   clip-path: inset(50%);
 }
+/* Everything stacked in one cell, which is as big as its biggest ghost. */
+.steady { display: grid; align-items: center; }
+.steady > * { grid-area: 1 / 1; min-width: 0; }
+.steady > .ghost { visibility: hidden; }
 .sprite { image-rendering: pixelated; display: block; }
 
 h1, h2, h3, p { margin: 0; font-weight: 400; }
@@ -158,6 +162,8 @@ main {
   transform: translateY(-10px) rotate(var(--tilt, 1.5deg));
   box-shadow: 0 16px 0 rgb(0 0 0 / 0.25);
 }
+/* A lifted card still catches the pointer where it was, so it can't bounce. */
+.card:hover:not(:disabled)::after { content: ''; position: absolute; inset: 100% 0 auto; height: 24px; }
 .card:active:not(:disabled) { transform: translateY(3px); box-shadow: 0 2px 0 rgb(0 0 0 / 0.35); }
 .card:disabled { cursor: not-allowed; filter: grayscale(0.8) brightness(0.72); }
 .card .name { font-size: 20px; line-height: 1.1; padding: 5px 8px; border-radius: 6px; background: var(--ink); color: #fff; width: 100%; }
@@ -217,13 +223,9 @@ main {
   border-radius: 6px;
   box-shadow: var(--shadow);
   padding: 12px 18px 14px;
-  display: flex;
-  gap: 18px;
-  align-items: center;
-  justify-content: space-between;
 }
-.news .kicker { border-bottom: 2px solid var(--ink); padding-bottom: 3px; margin-bottom: 8px; color: #6b5f48; }
-.news > div { flex: 1; }
+.news .steady { align-items: start; }
+.news .kicker { display: block; border-bottom: 2px solid var(--ink); padding-bottom: 3px; margin-bottom: 8px; color: #6b5f48; }
 .news h2 { font-size: 30px; line-height: 1.05; text-shadow: none; }
 .news p { margin-top: 5px; }
 .good { color: #1f6b43; }
@@ -255,11 +257,10 @@ main {
 .legend { display: flex; flex-wrap: wrap; gap: 4px 22px; padding: 4px 8px 0; }
 .legend i { display: inline-block; width: 18px; height: 4px; margin-right: 8px; vertical-align: middle; }
 
-.mix { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; }
-.mix.scored { row-gap: 30px; margin-top: 16px; } /* room for the result tags */
-.asset { position: relative; background: var(--deep); border-radius: 8px; padding: 8px; display: grid; grid-template-columns: 36px 1fr; column-gap: 8px; align-items: center; }
+.mix { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 30px 8px; margin-top: 16px; } /* room for the result tags */
+.asset { position: relative; background: var(--deep); border-radius: 8px; padding: 8px; display: grid; grid-template-columns: 36px minmax(0, 1fr); column-gap: 8px; white-space: nowrap; align-items: center; }
 .asset .sprite { width: 32px; height: 32px; grid-row: span 2; }
-.next { color: var(--gold); }
+.share.next { color: var(--gold); }
 .asset .bar { grid-column: 1 / -1; height: 8px; background: #3a5058; border-radius: 2px; margin-top: 6px; overflow: hidden; }
 .asset .bar i { display: block; height: 100%; background: var(--gold); transition: width 0.25s; }
 .asset .pop {
@@ -281,10 +282,12 @@ main {
 .hand .card { width: 172px; flex: 0 1 172px; min-width: 0; padding: 8px 8px 12px; }
 .hand .art { padding: 6px; }
 .hand .art .sprite { width: 48px; height: 48px; }
-.hand .card.played { transform: translateY(-14px); border-color: var(--gold); filter: none; opacity: 1; }
+.hand .card.played { transform: translateY(-14px); border-color: var(--gold); filter: none; }
+.hand .card:disabled { animation: none; cursor: default; }
 .hand .card .key { position: absolute; top: -14px; left: -10px; background: var(--deep); color: #fff; border-radius: 6px; padding: 1px 8px; }
 .double {
   align-self: center;
+  flex: none;
   width: 150px;
   border: 0;
   border-radius: 10px;
@@ -295,6 +298,7 @@ main {
 }
 .double b { display: block; font-size: 40px; line-height: 1; font-weight: 400; }
 .double[aria-pressed='true'] { background: #a83229; animation: throb 0.7s ease-in-out infinite; }
+.onward { align-self: center; flex: none; width: 150px; padding: 16px 8px; }
 .double:disabled { background: #46545a; cursor: not-allowed; animation: none; }
 @keyframes throb { 50% { transform: scale(1.05) rotate(-1deg); } }
 
@@ -346,25 +350,28 @@ dialog li a { color: var(--gold); }
 .sources .links { display: flex; flex-wrap: wrap; gap: 4px 18px; margin-top: 4px; }
 .sources .links a { color: #fff; overflow-wrap: anywhere; }
 
+@media (max-width: 1180px) {
+  /* Narrow boxes: the share gets its own line, so "100→75%" fits. */
+  .asset { grid-template-columns: 24px minmax(0, 1fr); column-gap: 6px; }
+  .asset .sprite { grid-row: 1; width: 24px; height: 24px; }
+  .asset .share { grid-column: 1 / -1; }
+}
 @media (max-width: 900px) {
   .game { grid-template-columns: minmax(0, 1fr); }
   .side { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); padding: 10px; gap: 8px; }
   .versus .sprite { width: 48px; height: 48px; }
   .lead { grid-column: 1 / -1; }
   .score b { font-size: 20px; }
-  .mix { grid-template-columns: repeat(3, minmax(0, 1fr)); row-gap: 14px; }
-  .mix.scored { row-gap: 30px; }
-  .asset { grid-template-columns: 24px 1fr; column-gap: 6px; padding: 8px 6px; }
-  .asset .sprite { width: 24px; height: 24px; }
+  .mix { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .asset { padding: 8px 6px; }
   nav { flex-wrap: nowrap; }
   .chip-link { padding: 7px 8px; }
   .hand { flex-wrap: wrap; }
   .hand .card { flex: 1 1 44%; width: auto; }
-  .double { width: 100%; }
+  .double, .onward { width: 100%; min-height: 76px; }
   .double b { display: inline; font-size: 20px; }
   .title h1 { font-size: 60px; }
   .fan .sprite { width: 56px; height: 56px; }
-  .news { flex-direction: column; align-items: stretch; }
   .finals { grid-template-columns: 1fr; }
   .verdict h2 { font-size: 40px; }
   .verdict .sprite { width: 80px; height: 80px; }
@@ -375,13 +382,12 @@ dialog li a { color: var(--gold); }
   .score { padding-inline: 6px; border-left-width: 6px; }
   .fan .sprite { width: 48px; height: 48px; }
   .asset .sprite { display: none; }
-  .asset { grid-template-columns: 1fr; }
+  .asset { grid-template-columns: minmax(0, 1fr); }
 }
 /* Short or narrow screens: keep the cards right under the headline. */
 @media (max-width: 900px), (max-height: 800px) {
   .table .hand { order: 1; margin-top: 10px; }
-  .table .mix { order: 2; margin-top: 8px; }
-  .table .mix.scored { margin-top: 16px; }
+  .table .mix { order: 2; }
   .table .chart-box { order: 3; }
 }
 @media (max-width: 520px) {
