@@ -1,5 +1,5 @@
 {
-  const { SPRITES, CLIENTS, COMPANIES, sprite, raccoon, money, count, billLines } = Shared;
+  const { SPRITES, CLIENTS, COMPANIES, sprite, raccoon, money, count, billLines, render } = Shared;
   const { age, percent } = Raccoon;
   const $ = (id) => document.getElementById(id);
   const SAVE_KEY = "dumbfi-rebalance-stars";
@@ -37,13 +37,13 @@
     [1, 2, 3].map((i) => `<span class="${i <= n ? "" : "off"}">${sprite(SPRITES.STAR)}</span>`).join("");
 
   function drawClients() {
-    $("clients").innerHTML = LEVELS.map((level, i) => `
+    render($("clients"), LEVELS.map((level, i) => `
       <button type="button" id="client-${i}" class="client" aria-pressed="${i === index}"
         aria-label="Client ${i + 1}: ${level.client}, ${best[level.id] ?? 0} of 3 stars">
         ${sprite(CLIENTS[level.id])}
         <span class="pixel">${i + 1}</span>
         <span class="stars">${starRow(best[level.id] ?? 0)}</span>
-      </button>`).join("");
+      </button>`).join(""));
   }
 
   function gauge(row) {
@@ -97,8 +97,8 @@
     return `<article class="panel pile-row ${holding.locked ? "locked" : ""}">
       ${sprite(SPRITES[ticker])}
       <div>${heading(name, row)}
-        <p class="price">${money(holding.price)} a share today</p>
-        ${warning?.ticker === ticker ? `<p class="message">${warning.text}</p>` : ""}
+        <div class="price"><p>${money(holding.price)} a share today</p>
+          ${warning?.ticker === ticker ? `<p class="message">${warning.text}</p>` : ""}</div>
         <div class="hand">${holding.lots.map((lot) => lotCard(holding, lot)).join("")}${buy}</div>
       </div>
     </article>`;
@@ -109,7 +109,7 @@
     const need = request ? `<p>${money(request)} for the ${item} comes out first. ${cash.after < 0 ? `You're ${money(-cash.after)} short.` : "Covered."}</p>` : "";
     return `<article class="panel pile-row">
       ${sprite(SPRITES.CASH)}
-      <div>${heading("Cash under the mattress", cash)}${need}${cash.after < 0 ? "" : `<p>${money(cash.after)} left</p>`}</div>
+      <div>${heading("Cash under the mattress", cash)}${need}<p>${cash.after < 0 ? "&nbsp;" : `${money(cash.after)} left`}</p></div>
     </article>`;
   }
 
@@ -131,9 +131,9 @@
     const all = [...result.rows, result.cash];
     const fine = all.filter((r) => r.ok).length;
     const earned = Desk.stars(g.level, result, par);
-    $("raccoon").innerHTML = raccoon(bill.sold && bill.tax <= par + 0.5 ? "sad" : bill.tax > g.level.good ? "happy" : "calm");
+    render($("raccoon"), raccoon(bill.sold && bill.tax <= par + 0.5 ? "sad" : bill.tax > g.level.good ? "happy" : "calm"));
     $("quip").textContent = quip(result, par);
-    $("lines").innerHTML = billLines(bill);
+    render($("lines"), billLines(bill));
     $("total").textContent = money(bill.tax);
     $("playing").hidden = Boolean(sent);
     $("result").hidden = !sent;
@@ -141,7 +141,7 @@
     $("send").disabled = !result.ok;
     $("peek").textContent = `Tax ${money(bill.tax)}. ${fine} of ${all.length} piles OK.`;
     if (!sent) return;
-    $("stars").innerHTML = sent === "player" ? starRow(earned) : "";
+    render($("stars"), sent === "player" ? starRow(earned) : "");
     $("verdict").textContent = sent === "raccoon"
       ? `The lowest possible bill here is ${money(par)}.`
       : earned === 3 ? `${money(bill.tax)} is the lowest bill possible.`
@@ -158,26 +158,23 @@
   }
 
   function drawNotes(g, result) {
-    $("notes").innerHTML = Raccoon.notes(g, result).map((n) => `<li>
+    render($("notes"), Raccoon.notes(g, result).map((n) => `<li>
       ${sprite(SPRITES[n.ticker])}
       <div><h3>${noteTitle(n)}</h3>
-      <p>${n.why}</p>${n.lots.map((text) => `<p class="hint">${text}</p>`).join("")}</div></li>`).join("");
+      <p>${n.why}</p>${n.lots.map((text) => `<p class="hint">${text}</p>`).join("")}</div></li>`).join(""));
   }
 
   function draw() {
-    const focused = document.activeElement?.id;
     const g = game();
     const { level } = g;
     const result = Desk.settle(g, moves);
     drawClients();
-    $("portrait").innerHTML = sprite(CLIENTS[level.id]);
+    render($("portrait"), sprite(CLIENTS[level.id]));
     $("client-title").textContent = `${level.client}: ${level.title}`;
     $("story").textContent = level.story;
-    $("piles").innerHTML = cashPile(result, g.request, level.request?.item) + result.rows.map(pile).join("");
+    render($("piles"), cashPile(result, g.request, level.request?.item) + result.rows.map(pile).join(""));
     drawReceipt(g, result);
     drawNotes(g, result);
-    // Redrawing replaces the buttons, so hand focus back to the same one.
-    if (focused && document.activeElement?.id !== focused) $(focused)?.focus({ preventScroll: true });
   }
 
   // --- Moves ---

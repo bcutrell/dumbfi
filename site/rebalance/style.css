@@ -28,7 +28,9 @@ input[type="range"] { width: 100%; height: 36px; margin: 0; accent-color: var(--
 .buy { color: var(--gain); }
 .wonk { font-size: 18px; }
 .message, .headline { min-height: 1.55em; color: var(--gold); }
-.pile-row .message { min-height: 0; }
+/* Covers the price instead of pushing the cards down under the pointer. */
+.price { position: relative; }
+.pile-row .message { position: absolute; inset: auto 0 0; min-height: 0; margin: 0; max-width: none; background: var(--panel); }
 
 .receipt {
   position: relative; padding: 18px 22px 30px; background: var(--face); color: var(--ink);
@@ -104,8 +106,12 @@ footer { background: var(--ink); }
   border: 4px solid var(--ink); border-radius: var(--radius); box-shadow: 0 var(--drop) 0 rgb(0 0 0 / .35); cursor: pointer; font-size: 20px;
 }
 .client > .sprite { width: 60px; background: #8fb7b1; }
-.client:hover { transform: translateY(-4px); }
-.client[aria-pressed="true"] { border-color: var(--gold); transform: translateY(-6px); }
+/* A lifted card also catches the pointer in the gap it leaves below. Without
+   that, hovering the bottom edge makes it jump up and down and miss clicks. */
+.client, .lot { --lift: 0px; position: relative; transform: translateY(calc(-1 * var(--lift))); }
+.client::after, .lot::after { content: ""; position: absolute; inset: -4px -4px calc(-4px - var(--lift)); }
+.client:hover { --lift: 4px; }
+.client[aria-pressed="true"] { --lift: 6px; border-color: var(--gold); }
 .stars { display: flex; justify-content: center; gap: 3px; }
 .stars span { width: 16px; }
 .stars .off { filter: grayscale(1) brightness(.75); opacity: .5; }
@@ -135,8 +141,8 @@ footer { background: var(--ink); }
 .lot.low b { color: var(--blue-dark); }
 .lot.high b { color: var(--red-dark); }
 .lot.loss b { color: #1f6b41; }
-.lot:hover:not(:disabled) { transform: translateY(-3px); }
-.lot.picked { transform: translateY(-6px); border-color: var(--red); }
+.lot:hover:not(:disabled) { --lift: 3px; }
+.lot.picked, .lot.picked:hover:not(:disabled) { --lift: 6px; border-color: var(--red); }
 .lot:disabled { opacity: .6; cursor: not-allowed; }
 .pips { display: grid; grid-template-columns: repeat(4, 1fr); gap: 3px; width: 100%; margin: 4px 0 2px; }
 .pips i { height: 10px; background: #cfc6b0; }
@@ -167,4 +173,5 @@ footer { background: var(--ink); }
   .pile-row > .sprite { display: none; }
   .hand { gap: 10px; }
   .lot { width: calc(50% - 5px); }
+  .pile-row .message { font-size: 14px; line-height: 1.35; }
 }

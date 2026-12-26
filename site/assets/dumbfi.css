@@ -132,6 +132,7 @@ a {
 .btn {
   --face-color: var(--blue-deep);
   --edge: var(--blue-dark);
+  position: relative;
   display: inline-block;
   padding: 14px 22px 12px;
   background: var(--face-color);
@@ -163,6 +164,13 @@ a {
 .btn:active {
   transform: translateY(var(--drop));
   box-shadow: none;
+}
+
+/* Keeps a press on the top edge from missing when the button sinks. */
+.btn:active::after {
+  content: "";
+  position: absolute;
+  inset: calc(-1 * var(--drop)) 0 0;
 }
 
 .btn:disabled {
