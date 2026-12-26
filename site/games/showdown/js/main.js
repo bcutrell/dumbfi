@@ -38,11 +38,21 @@ function el(tag, props = {}, ...children) {
   return node;
 }
 
+// Takes up the room of its biggest alternative, so swapping the text never moves
+// what is around it. The alternatives are invisible.
+const steady = (content, alternatives) =>
+  el('span', { cls: 'steady' }, el('span', {}, content), alternatives.map((alt) => el('span', { cls: 'ghost' }, alt)));
+const longest = (texts) => texts.reduce((a, b) => (b.length > a.length ? b : a));
+
 let keys = {};
 function show(screen, shortcuts = {}) {
+  // Between turns the page stays where it is, unless that would hide the news.
+  const top = app.querySelector('.game') && screen.matches('.game') ? scrollY : 0;
   keys = shortcuts;
   app.replaceChildren(screen);
-  scrollTo(0, 0);
+  scrollTo(0, top);
+  const news = top > 0 && screen.querySelector('.news').getBoundingClientRect().top;
+  if (news < 0) scrollBy(0, news - 10);
 }
 addEventListener('keydown', (event) => {
   if (event.ctrlKey || event.metaKey || event.altKey || event.repeat) return;
@@ -243,13 +253,15 @@ function sidebar(game, resolved) {
     score('You', you, 'var(--you)'),
     score(surname(game.legendId), legend, 'var(--legend)'),
     el('div', { cls: `lead ${even ? '' : lead > 0 ? 'up' : 'down'}` },
-      even ? 'Dead even' : `${lead > 0 ? '▲ Ahead' : '▼ Behind'} by ${money(Math.abs(you - legend))}`));
+      steady(
+        even ? 'Dead even' : `${lead > 0 ? '▲ Ahead' : '▼ Behind'} by ${money(Math.abs(you - legend))}`,
+        [`▼ Behind by ${money(START_CASH)}`])));
 }
 
 function mixPanel(weights, turn) {
   const cells = {};
-  const node = el('div', { cls: turn ? 'mix scored' : 'mix', role: 'group', 'aria-label': 'Your portfolio' }, ASSET_IDS.map((id, i) => {
-    const now = el('span', {}, share(weights[id]));
+  const node = el('div', { cls: 'mix', role: 'group', 'aria-label': 'Your portfolio' }, ASSET_IDS.map((id, i) => {
+    const now = el('span', { cls: 'share' }, share(weights[id]));
     const bar = el('i', { style: { width: share(weights[id]) } });
     cells[id] = { now, bar };
     const r = turn?.returns[id];
@@ -262,11 +274,47 @@ function mixPanel(weights, turn) {
     for (const id of ASSET_IDS) {
       const changed = after && share(after[id]) !== share(weights[id]);
       cells[id].now.textContent = changed ? `${share(weights[id]).slice(0, -1)}→${share(after[id])}` : share(weights[id]);
-      cells[id].now.className = changed ? 'next' : '';
+      cells[id].now.className = changed ? 'share next' : 'share';
       cells[id].bar.style.width = share((after ?? weights)[id]);
     }
   };
   return { node, preview };
+}
+
+const newsText = (kicker, headline, body) => [
+  el('span', { cls: 'kicker' }, kicker),
+  headline,
+  body && el('p', {}, body),
+];
+
+/** The newspaper, with room for any headline of the year and any result. */
+function newsBox(game, ...content) {
+  const ghost = (kicker, text, body) => newsText(kicker, el('h2', {}, text), body);
+  return el('div', { cls: 'news' }, steady(newsText(...content), [
+    ...YEARS[game.year].headlines.map(({ text, sub }, i) => ghost(headlineKicker(game.year, i), text, sub)),
+    ghost(
+      `End of ${longest(LONG_MONTHS)} · You played ${longest(MOVE_NAMES)} ×2`,
+      `You ${percent(-0.1)} · ${surname(game.legendId)} ${percent(-0.1)}`,
+      `▼ Month lost. That card made you ${money(100_000)} compared with doing nothing.`),
+  ]));
+}
+const headlineKicker = (year, month) => `The Daily Dumb · Start of ${LONG_MONTHS[month]} ${year}`;
+
+const MOVE_NAMES = Object.values(MOVES).map((move) => move.name);
+
+function moveText({ amount, blurb }, doubled) {
+  return doubled && amount ? blurb.replace(share(amount), share(Math.min(1, amount * 2))) : blurb;
+}
+const LONGEST_BLURB = longest(Object.values(MOVES).map((move) => moveText(move, true)));
+
+function handCard(id, i, props, doubled = false) {
+  const text = steady(moveText(MOVES[id], doubled), [LONGEST_BLURB]);
+  const card = el('button', { cls: 'card', style: { '--i': i, '--tilt': `${i % 2 ? -2 : 2}deg` }, ...props },
+    el('span', { cls: 'key', 'aria-hidden': 'true' }, String(i + 1)),
+    el('span', { cls: 'name' }, steady(MOVES[id].name, [longest(MOVE_NAMES)])),
+    el('span', { cls: 'art' }, sprite(id)),
+    el('span', { cls: 'text' }, text));
+  return { id, card, text: text.firstChild };
 }
 
 function turnScreen(game) {
@@ -275,12 +323,9 @@ function turnScreen(game) {
   let doubled = false;
 
   const cards = offers(game).map((id, i) => {
-    const move = MOVES[id];
-    const text = el('span', { cls: 'text' }, move.blurb);
     const look = () => mix.preview(previewMove(game.weights, id, { doubled: doubled && canDouble(id), start: game.start }));
-    const card = el('button', {
-      cls: 'card',
-      style: { '--i': i, '--tilt': `${i % 2 ? -2 : 2}deg` },
+    sound.deal(i);
+    return handCard(id, i, {
       onclick: () => {
         sound.play();
         resultScreen(play(MARKET, game, id, doubled));
@@ -289,13 +334,7 @@ function turnScreen(game) {
       onfocus: look,
       onpointerleave: () => mix.preview(null),
       onblur: () => mix.preview(null),
-    },
-    el('span', { cls: 'key', 'aria-hidden': 'true' }, String(i + 1)),
-    el('span', { cls: 'name' }, move.name),
-    el('span', { cls: 'art' }, sprite(id)),
-    text);
-    sound.deal(i);
-    return { id, card, text };
+    });
   });
 
   const double = el('button', {
@@ -306,12 +345,7 @@ function turnScreen(game) {
       doubled = !doubled;
       sound.click();
       double.setAttribute('aria-pressed', String(doubled));
-      for (const { id, text } of cards) {
-        const { amount, blurb } = MOVES[id];
-        text.textContent = doubled && amount
-          ? blurb.replace(share(amount), share(Math.min(1, amount * 2)))
-          : blurb;
-      }
+      for (const { id, text } of cards) text.textContent = moveText(MOVES[id], doubled);
     },
   }, el('b', {}, '×2'), ' Double down', el('br'), `${game.doubles} left`);
 
@@ -320,10 +354,7 @@ function turnScreen(game) {
     el('section', { cls: 'game' },
       sidebar(game, false),
       el('div', { cls: 'table' },
-        el('div', { cls: 'news' }, el('div', {},
-          el('div', { cls: 'kicker' }, `The Daily Dumb · Start of ${LONG_MONTHS[game.month]} ${game.year}`),
-          headline,
-          news.sub && el('p', {}, news.sub))),
+        newsBox(game, headlineKicker(game.year, game.month), headline, news.sub),
         chartBox(game),
         mix.node,
         el('div', { cls: 'hand' }, cards.map((c) => c.card), double))),
@@ -346,23 +377,29 @@ function resultScreen(game) {
     if (isOver(game)) endScreen(game);
     else turnScreen(game);
   };
-  const button = el('button', { cls: 'btn blue', onclick: next }, isOver(game) ? 'See results' : `On to ${MONTHS[game.month]}`);
+  const button = el('button', { cls: 'btn blue onward', onclick: next }, isOver(game) ? 'See results' : `On to ${MONTHS[game.month]}`);
   const heading = `You ${percent(mine)} · ${surname(game.legendId)} ${percent(theirs)}`;
+
+  // The hand stays on the table with the played card raised.
+  const hand = offers({ ...game, month: turn.month }).map((id, i) => handCard(id, i, {
+    cls: id === turn.moveId ? 'card played' : 'card',
+    disabled: true,
+  }, turn.doubled).card);
 
   show(
     el('section', { cls: 'game' },
       sidebar(game, true),
       el('div', { cls: 'table' },
-        el('div', { cls: 'news' }, el('div', {},
-          el('div', { cls: 'kicker' }, `End of ${LONG_MONTHS[turn.month]} · You played ${move.name}${turn.doubled ? ' ×2' : ''}`),
+        newsBox(game,
+          `End of ${LONG_MONTHS[turn.month]} · You played ${move.name}${turn.doubled ? ' ×2' : ''}`,
           el('h2', {}, heading),
-          el('p', {},
+          [
             mood !== 'even' && el('span', { cls: mood === 'up' ? 'good' : 'bad' }, mood === 'up' ? '▲ Month won. ' : '▼ Month lost. '),
-            traded
-            ? `That card ${turn.edge > 0 ? 'made' : 'cost'} you ${money(Math.abs(turn.edge))} compared with doing nothing.`
-            : '')), button),
+            traded && `That card ${turn.edge > 0 ? 'made' : 'cost'} you ${money(Math.abs(turn.edge))} compared with doing nothing.`,
+          ].filter(Boolean)),
         chartBox(game),
-        mixPanel(turn.mix, turn).node)),
+        mixPanel(turn.mix, turn).node,
+        el('div', { cls: 'hand' }, hand, button))),
     { enter: next, ' ': next },
   );
   live.textContent = `${heading}. You have ${money(game.values[at])}.`;
