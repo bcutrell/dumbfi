@@ -89,7 +89,7 @@ function titleScreen() {
       el('p', {}, 'You start with $1,000,000 in a real year from history. Read a headline and play a card each month. Finish the year with more money than your opponent.'),
       button,
       total > 0 && el('p', { cls: 'muted' }, `Trophies: ${total}`),
-      el('p', { cls: 'muted' }, 'A game, not investment advice. The people pictured have nothing to do with it.')),
+      el('p', { cls: 'muted' }, "This is not financial advice. It's not even good comedy. The people pictured have nothing to do with it.")),
   );
   button.focus({ preventScroll: true });
 }
