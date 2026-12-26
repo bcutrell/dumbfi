@@ -173,4 +173,5 @@ footer { background: var(--ink); }
   .pile-row > .sprite { display: none; }
   .hand { gap: 10px; }
   .lot { width: calc(50% - 5px); }
+  .pile-row .message { font-size: 14px; line-height: 1.35; }
 }
