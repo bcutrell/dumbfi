@@ -79,7 +79,42 @@ const Shared = (() => {
     return lines.map(([name, amount]) => `<div><dt>${name}</dt><dd>${amount}</dd></div>`).join("");
   }
 
-  return { SPRITES, CLIENTS, COMPANIES, sprite, raccoon, plural, money, count, billLines };
+  // --- Page updates ---
+
+  // Like setting innerHTML, but keeps every element that is still there, so
+  // buttons don't lose their hover, focus or a press that is halfway through.
+  const drawn = new WeakMap(); // element -> the html it shows
+  function render(element, html) {
+    if (drawn.get(element) === html) return;
+    drawn.set(element, html);
+    const template = document.createElement("template");
+    template.innerHTML = html;
+    updateChildren(element, template.content);
+  }
+
+  function updateChildren(from, to) {
+    const old = [...from.childNodes];
+    const wanted = [...to.childNodes];
+    wanted.forEach((node, i) => (old[i] ? update(old[i], node) : from.append(node)));
+    old.slice(wanted.length).forEach((node) => node.remove());
+  }
+
+  function update(from, to) {
+    if (from.isEqualNode(to)) return;
+    if (from.nodeName !== to.nodeName || from.id !== to.id) {
+      from.replaceWith(to);
+      return;
+    }
+    if (from.nodeType !== Node.ELEMENT_NODE) {
+      from.data = to.data;
+      return;
+    }
+    for (const { name } of [...from.attributes]) if (!to.hasAttribute(name)) from.removeAttribute(name);
+    for (const { name, value } of to.attributes) if (from.getAttribute(name) !== value) from.setAttribute(name, value);
+    updateChildren(from, to);
+  }
+
+  return { SPRITES, CLIENTS, COMPANIES, sprite, raccoon, plural, money, count, billLines, render };
 })();
 
 if (typeof module !== "undefined") module.exports = Shared;
