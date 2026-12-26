@@ -12,17 +12,17 @@ const INGREDIENTS = {
   mediumBonds: {
     name: "Medium bonds",
     source: "Vanguard Intermediate-Term Treasury Fund (VFITX), dividends included. From Yahoo Finance.",
-    early: { before: 1992, source: "The medium-term Treasury fund did not exist yet, so this is the long-term one (VUSTX) in a fake mustache. From Yahoo Finance." },
+    early: { before: 1992, source: "The medium-term Treasury fund didn't exist yet, so this uses the long-term one (VUSTX). From Yahoo Finance." },
   },
   gold: {
     name: "Gold",
     source: "Gold futures (GC=F). From Yahoo Finance.",
     early: { before: 2001, source: "The London afternoon gold price on the last trading day of each month, copied from published tables." },
   },
-  oil: { name: "Oil", source: "West Texas crude, the price for a barrel handed over straight away. From the US Energy Information Administration, by way of a public copy on GitHub." },
+  oil: { name: "Oil", source: "West Texas crude, daily market price. From the US Energy Information Administration, via a public copy on GitHub." },
   cash: { name: "Cash", source: "The 13-week US Treasury bill rate at the start of each month. From Yahoo Finance." },
   berkshire: { name: "Berkshire (Buffett)", source: "Berkshire Hathaway class A shares (BRK-A). From Yahoo Finance." },
-  ark: { name: "ARK (Wood)", source: "ARK Innovation ETF (ARKK), dividends included. From Yahoo Finance. It launched in late 2014, so earlier years are missing." },
+  ark: { name: "ARK (Wood)", source: "ARK Innovation ETF (ARKK), dividends included. From Yahoo Finance. It launched in late 2014, so there's no data before 2015." },
 };
 
 function percent(x) {

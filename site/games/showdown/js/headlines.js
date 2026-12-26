@@ -10,7 +10,7 @@ startBackground(document.getElementById('felt'));
 function el(tag, props = {}, ...children) {
   const node = document.createElement(tag);
   Object.assign(node, props);
-  node.append(...children);
+  node.append(...children.filter(Boolean));
   return node;
 }
 
@@ -30,7 +30,7 @@ for (const [year, { name, headlines }] of Object.entries(YEARS)) {
       el('span', { className: 'when' }, MONTHS[month]),
       el('div', {},
         el('h3', {}, text),
-        el('p', {}, sub),
+        sub && el('p', {}, sub),
         el('p', { className: 'links' }, ...SOURCES[year][month].map((url) =>
           el('a', { href: url, rel: 'noopener' }, sourceName(url))))))))));
 }

@@ -72,9 +72,10 @@ const choice = { legendId: null, strategyId: null, year: null };
 
 function titleScreen() {
   felt('green');
-  const words = ['BEAT THE', 'LEGENDS'].map((line, row) =>
-    el('div', { 'aria-hidden': 'true' }, [...line].map((c, i) =>
-      c === ' ' ? ' ' : el('span', { style: { '--i': i + row * 3 } }, c))));
+  let at = 0;
+  const words = [['TRUST', 'ME', 'BRO'], ['BACKTESTS']].map((line) =>
+    el('div', { 'aria-hidden': 'true' }, line.flatMap((word) => [
+      el('b', {}, [...word].map((c) => el('span', { style: { '--i': at++ } }, c))), ' '])));
   const total = Object.values(trophies).flat().length;
   const start = () => {
     sound.click();
@@ -83,13 +84,13 @@ function titleScreen() {
   const button = el('button', { cls: 'btn', onclick: start }, 'PLAY');
   show(
     el('section', { cls: 'title' },
-      el('h1', { 'aria-label': 'Beat the Legends' }, words),
+      el('h1', { 'aria-label': 'Trust Me Bro Backtests' }, words),
       el('div', { cls: 'fan' }, Object.keys(LEGENDS).map((id, i) =>
         el('div', { cls: 'mini', style: { '--i': i } }, sprite(id)))),
-      el('p', {}, 'You get $1,000,000 and one year from history. Read a headline each month, play a card, and try to finish richer than a legend.'),
+      el('p', {}, 'You start with $1,000,000 in a real year. Play one card a month and finish with more money than your opponent.'),
       button,
       total > 0 && el('p', { cls: 'muted' }, `Trophies: ${total}`),
-      el('p', { cls: 'muted' }, 'A game, not investment advice. Nobody pictured is involved with it or endorses it.')),
+      el('p', { cls: 'muted' }, 'This is not financial advice.')),
   );
   button.focus({ preventScroll: true });
 }
@@ -119,7 +120,7 @@ function legendScreen() {
   pickScreen({
     step: 1,
     title: 'Pick your opponent',
-    hint: 'Each one invests their own way, all year long.',
+    hint: 'Each one invests differently.',
     back: titleScreen,
     cards: Object.entries(LEGENDS).map(([id, legend]) =>
       el('button', {
@@ -155,7 +156,6 @@ function strategyScreen() {
       },
       el('span', { cls: 'name' }, strategy.name),
       el('span', { cls: 'art' }, sprite(id)),
-      el('span', { cls: 'text' }, strategy.blurb),
       el('span', { cls: 'tag' }, Object.entries(strategy.weights)
         .map(([asset, w]) => `${share(w)} ${ASSETS[asset].name.toLowerCase()}`).join(', ')))),
   });
@@ -167,7 +167,7 @@ function yearScreen() {
     step: 3,
     small: true,
     title: 'Pick your year',
-    hint: 'You will live it one headline at a time.',
+    hint: 'You get one headline a month.',
     back: strategyScreen,
     cards: Object.entries(YEARS).map(([year, info]) => {
       const locked = isLocked(legendId, year);
@@ -183,7 +183,7 @@ function yearScreen() {
       el('span', { cls: 'name big' }, year),
       el('span', { cls: 'art' }, sprite(locked ? 'lock' : info.icon)),
       el('span', { cls: 'tag' }, info.name),
-      el('span', { cls: 'text' }, locked ? `${surname(legendId)}'s fund did not exist yet.` : info.blurb),
+      el('span', { cls: 'text' }, locked ? `${surname(legendId)}'s fund didn't exist yet.` : info.blurb),
       !locked && el('span', { cls: `grade ${difficulty(MARKET, legendId, year).toLowerCase()}` }, difficulty(MARKET, legendId, year)),
       beaten(legendId, year) && el('span', { cls: 'stamp' }, 'Beaten'));
     }),
@@ -323,7 +323,7 @@ function turnScreen(game) {
         el('div', { cls: 'news' }, el('div', {},
           el('div', { cls: 'kicker' }, `The Daily Dumb · Start of ${LONG_MONTHS[game.month]} ${game.year}`),
           headline,
-          el('p', {}, news.sub))),
+          news.sub && el('p', {}, news.sub))),
         chartBox(game),
         mix.node,
         el('div', { cls: 'hand' }, cards.map((c) => c.card), double))),
@@ -331,12 +331,6 @@ function turnScreen(game) {
   );
   headline.focus({ preventScroll: true });
 }
-
-const REACTIONS = {
-  up: ['Look at you go.', 'Someone call the newspapers.', 'Frame this one.', 'Genius. Or luck. Say genius.'],
-  down: ['Character building.', 'It is only money. A lot of it.', 'We do not talk about this one.', 'The spreadsheet is crying.'],
-  even: ['A perfectly shaped shrug.'],
-};
 
 function resultScreen(game) {
   const turn = game.log.at(-1);
@@ -353,7 +347,6 @@ function resultScreen(game) {
     else turnScreen(game);
   };
   const button = el('button', { cls: 'btn blue', onclick: next }, isOver(game) ? 'See results' : `On to ${MONTHS[game.month]}`);
-  const quip = REACTIONS[mood][game.month % REACTIONS[mood].length];
   const heading = `You ${percent(mine)} · ${surname(game.legendId)} ${percent(theirs)}`;
 
   show(
@@ -366,8 +359,8 @@ function resultScreen(game) {
           el('p', {},
             mood !== 'even' && el('span', { cls: mood === 'up' ? 'good' : 'bad' }, mood === 'up' ? '▲ Month won. ' : '▼ Month lost. '),
             traded
-            ? `That card ${turn.edge > 0 ? 'made' : 'cost'} you ${money(Math.abs(turn.edge))} compared with doing nothing. `
-            : '', quip)), button),
+            ? `That card ${turn.edge > 0 ? 'made' : 'cost'} you ${money(Math.abs(turn.edge))} compared with doing nothing.`
+            : '')), button),
         chartBox(game),
         mixPanel(turn.mix, turn).node)),
     { enter: next, ' ': next },
@@ -378,13 +371,13 @@ function resultScreen(game) {
 }
 
 function lesson(game, result) {
-  if (result.trades === 0) return 'You did nothing for a year. Many professionals charge extra for that.';
+  if (result.trades === 0) return 'You did nothing all year.';
   const gap = result.you - result.lazy;
   const points = `${Math.abs(gap * 100).toFixed(1)} points`;
-  if (Math.abs(gap) < 0.0005) return 'All that clicking, and you landed where you would have anyway.';
+  if (Math.abs(gap) < 0.0005) return 'Your trades made no real difference.';
   return gap > 0
-    ? `Your trades beat leaving your starting mix alone by ${points}. Could be skill. Play again to find out.`
-    : `Leaving your starting mix alone would have done ${points} better. This happens to professionals too.`;
+    ? `Your trades beat doing nothing by ${points}.`
+    : `Doing nothing would have beaten your trades by ${points}.`;
 }
 
 function endScreen(game) {
@@ -401,7 +394,7 @@ function endScreen(game) {
     el('small', {}, name), el('b', {}, percent(value)), el('small', {}, money(START_CASH * (1 + value))));
 
   const recap = [
-    `Beat the Legends: ${game.year} vs ${legend.name}`,
+    `Trust Me Bro Backtests: ${game.year} vs ${legend.name}`,
     result.monthsWon.map((won) => (won ? '🟩' : '🟥')).join(''),
     `Me ${percent(result.you)}, ${surname(game.legendId)} ${percent(result.legend)}. ${result.won ? 'I won.' : 'I lost.'}`,
   ].join('\n');
@@ -429,7 +422,7 @@ function endScreen(game) {
         final('Your start, untouched', result.lazy, '#b9c9c9')),
       chartBox(game, true),
       el('div', { cls: 'panel lessons' },
-        el('h3', {}, 'What did we learn?'),
+        el('h3', {}, 'How your trades did'),
         el('p', {}, lesson(game, result)),
         card(result.best, 'Best card'),
         card(result.worst, 'Worst card'),
@@ -456,18 +449,18 @@ function setupAbout() {
   const about = document.getElementById('about');
   about.append(
     el('h2', {}, 'Are these numbers real?'),
-    el('p', {}, 'Mostly, yes. Every month in the game is a real month of market history.'),
+    el('p', {}, 'Yes. Every month uses real market history, with a few shortcuts.'),
     el('ul', {},
       el('li', {}, 'Stocks and bonds are real Vanguard index and Treasury funds, with dividends.'),
       el('li', {}, 'Tech is the Nasdaq Composite, without its (small) dividends.'),
-      el('li', {}, 'Gold and oil are the price of the stuff itself. You could not really keep a barrel under the bed, and real oil funds often did worse.'),
+      el('li', {}, 'Gold and oil use market prices. Real oil funds often did worse.'),
       el('li', {}, 'Cash earns the 3-month Treasury bill rate.'),
       ...Object.values(LEGENDS).map((l) => el('li', {}, `${l.name}: ${l.how}`)),
-      el('li', {}, 'In 1987 the medium-term Treasury fund did not exist yet, so Dalio uses long-term Treasuries for that part.'),
-      el('li', {}, 'Headlines describe real events, reworded by us. Each was public by the first few days of its month. The jokes are ours. ',
-        el('a', { href: 'headlines.html' }, 'See the source for every headline')),
+      el('li', {}, "The medium-term Treasury fund didn't exist in 1987, so Dalio uses long-term Treasuries instead."),
+      el('li', {}, 'Headlines are about real events, in our own words. Each one was public by the first few days of its month. ',
+        el('a', { href: 'headlines.html' }, 'See the sources')),
     ),
-    el('p', {}, 'You pay a 0.1% fee on what you trade. No taxes. Winning here does not mean you should quit your job.'),
+    el('p', {}, "You pay a 0.1% fee on each trade and no taxes. The people pictured have nothing to do with this game."),
     el('form', { method: 'dialog' }, el('button', { cls: 'btn small' }, 'Got it')));
   document.getElementById('numbers').addEventListener('click', () => about.showModal());
 }

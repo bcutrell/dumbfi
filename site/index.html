@@ -4,12 +4,12 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>DumbFi: silly finance games and tools</title>
-    <meta name="description" content="A goofy collection of finance games and tools. You might learn something by accident.">
+    <meta name="description" content="A goofy collection of finance games and tools.">
     <link rel="canonical" href="https://bcutrell.github.io/dumbfi/">
     <meta property="og:type" content="website">
     <meta property="og:site_name" content="DumbFi">
     <meta property="og:title" content="DumbFi: silly finance games and tools">
-    <meta property="og:description" content="A goofy collection of finance games and tools. You might learn something by accident.">
+    <meta property="og:description" content="A goofy collection of finance games and tools.">
     <meta property="og:url" content="https://bcutrell.github.io/dumbfi/">
     <meta property="og:image" content="https://bcutrell.github.io/dumbfi/assets/previews/home.png">
     <meta property="og:image:width" content="1200">
@@ -30,16 +30,15 @@
       <h1>
         <span class="visually-hidden">DumbFi</span>
         <span class="hand" role="group" aria-label="Six letter cards, each hiding a money word">
-          <button class="card letter" type="button" aria-pressed="false" data-word="Diversify" data-meaning="Own lots of different things, so one dud can't ruin your whole year.">D</button>
-          <button class="card letter" type="button" aria-pressed="false" data-word="Unrealized gain" data-meaning="Profit on something you haven't sold yet. It can still vanish, so don't buy the boat.">U</button>
-          <button class="card letter" type="button" aria-pressed="false" data-word="Market cap" data-meaning="Share price times number of shares. It's what the whole company would cost at today's price.">M</button>
-          <button class="card letter" type="button" aria-pressed="false" data-word="Basis" data-meaning="What you paid for something. Tax is figured on what you sell it for, minus this.">B</button>
-          <button class="card letter" type="button" aria-pressed="false" data-word="First in, first out" data-meaning="Selling your oldest shares first. Pick different shares and the tax bill changes.">F</button>
-          <button class="card letter" type="button" aria-pressed="false" data-word="Index fund" data-meaning="A fund that buys the whole list instead of guessing. Annoyingly hard to beat.">I</button>
+          <button class="card letter" type="button" aria-pressed="false" data-word="Diversify" data-meaning="Spread your money around, so one bad pick can't sink you.">D</button>
+          <button class="card letter" type="button" aria-pressed="false" data-word="Unrealized gain" data-meaning="Profit on something you haven't sold yet. It can still disappear.">U</button>
+          <button class="card letter" type="button" aria-pressed="false" data-word="Market cap" data-meaning="Share price times the number of shares. It's what the whole company is worth.">M</button>
+          <button class="card letter" type="button" aria-pressed="false" data-word="Basis" data-meaning="What you paid for something. You're taxed on the sale price minus this.">B</button>
+          <button class="card letter" type="button" aria-pressed="false" data-word="First in, first out" data-meaning="Selling your oldest shares first. Selling different ones can change your tax bill.">F</button>
+          <button class="card letter" type="button" aria-pressed="false" data-word="Index fund" data-meaning="A fund that buys everything on a list, like the S&amp;P 500. Hard to beat.">I</button>
         </span>
       </h1>
-      <p class="tagline pixel">Silly finance games and tools.<br>You might learn something by accident.</p>
-      <p class="meaning" id="meaning" aria-live="polite">Go on, poke a letter.</p>
+      <p class="meaning" id="meaning" aria-live="polite"></p>
     </header>
 
     <section class="wire" aria-label="Made-up market news">
@@ -64,9 +63,9 @@
           <article class="panel tool tool-featured">
             <div class="card"><canvas data-sprite="legend" aria-hidden="true"></canvas></div>
             <div class="tool-text">
-              <h3>Beat the Legends</h3>
-              <p>Pick a legendary investor, pick a year, trade the headlines, try to beat them.</p>
-              <a class="btn btn-red" href="games/showdown/" aria-label="Play Beat the Legends">Play</a>
+              <h3>Trust Me Bro Backtests</h3>
+              <p>Pick a famous investor and a year. Trade on the headlines and try to beat them.</p>
+              <a class="btn btn-red" href="games/showdown/" aria-label="Play Trust Me Bro Backtests">Play</a>
             </div>
           </article>
 
@@ -74,7 +73,7 @@
             <div class="card"><canvas data-sprite="scales" aria-hidden="true"></canvas></div>
             <div class="tool-text">
               <h3>Rebalance Rumble</h3>
-              <p>Six odd clients, six messy portfolios. Fix them all, and feed the tax raccoon as little as you can.</p>
+              <p>Fix six messy portfolios and pay the tax raccoon as little as you can.</p>
               <a class="btn btn-red" href="rebalance/" aria-label="Play Rebalance Rumble">Play</a>
             </div>
           </article>
@@ -83,7 +82,7 @@
             <div class="card"><canvas data-sprite="lots" aria-hidden="true"></canvas></div>
             <div class="tool-text">
               <h3>Tax Lot Dashboard</h3>
-              <p>Open three bags of shares, brick by brick, and see why the receipt matters.</p>
+              <p>See how the price you paid changes the profit you're taxed on.</p>
               <a class="btn btn-red" href="tax-dashboard/" aria-label="Open Tax Lot Dashboard">Open</a>
             </div>
           </article>
@@ -94,13 +93,13 @@
         <div class="card card-back" aria-hidden="true"></div>
         <div>
           <h2 id="idea">Your dumb idea</h2>
-          <p><a href="https://github.com/bcutrell/dumbfi/issues/new">Suggest one on GitHub</a>. Dumber is better.</p>
+          <p><a href="https://github.com/bcutrell/dumbfi/issues/new">Suggest one on GitHub</a></p>
         </div>
       </section>
     </main>
 
     <footer>
-      <p>This is not financial advice. It's not even good comedy.</p>
+      <p>This is not financial advice.</p>
       <p><a href="how-it-works/">How the sausage is made</a></p>
       <p><a href="https://github.com/bcutrell/dumbfi">See the code on GitHub</a></p>
     </footer>
