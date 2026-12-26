@@ -208,6 +208,7 @@ main {
 .pips i { flex: 1; height: 8px; border-radius: 2px; background: #4a6169; }
 .pips i.won { background: var(--green); }
 .pips i.lost { background: var(--red); }
+.pips i.tied { background: var(--muted); }
 .pips i.now { background: var(--gold); }
 .score { border-radius: 8px; padding: 8px 12px; background: var(--deep); border-left: 10px solid var(--c); }
 .score b { display: block; font-size: 30px; line-height: 1.1; font-weight: 400; }

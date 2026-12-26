@@ -5,6 +5,7 @@ import { ASSET_IDS, LEGENDS, MOVES, STRATEGIES, YEARS } from './content.js';
 export const START_CASH = 1_000_000;
 export const FEE = 0.001; // 0.1% of whatever changes hands, as in the first DumbFi game
 export const DOUBLES = 3; // double-downs per year
+export const EVEN = 0.0005; // returns closer than this show as the same number
 
 const fill = (weights) => Object.fromEntries(ASSET_IDS.map((id) => [id, weights[id] ?? 0]));
 
@@ -83,11 +84,15 @@ export function legendPath(market, legendId, year, seed) {
   return values;
 }
 
+/** 'won', 'lost' or 'tied'. Gaps smaller than `margin` are ties. */
+export const outcome = (gap, margin = EVEN) => (Math.abs(gap) < margin ? 'tied' : gap > 0 ? 'won' : 'lost');
+
 /** How tough a legend's year was: how many of the six assets did they beat? */
 export function difficulty(market, legendId, year) {
   if (LEGENDS[legendId].random) return 'Random';
   const theirs = legendPath(market, legendId, year, 1).at(-1) / START_CASH;
-  const beat = ASSET_IDS.filter((id) => theirs > market[year][id].reduce((v, r) => v * (1 + r), 1)).length;
+  // The margin keeps rounding from letting Bogle beat stocks, which he owns.
+  const beat = ASSET_IDS.filter((id) => theirs > market[year][id].reduce((v, r) => v * (1 + r), 1) + 1e-9).length;
   return beat === 6 ? 'Brutal' : beat === 5 ? 'Hard' : beat >= 3 ? 'Fair' : 'Easy';
 }
 
@@ -163,12 +168,12 @@ export function summary(game) {
     you: total(game.values),
     legend: total(game.legend),
     lazy: total(game.lazy.values),
-    won: game.values.at(-1) > game.legend.at(-1),
+    verdict: outcome(game.values.at(-1) - game.legend.at(-1), 0.5), // within a dollar is a tie
     trades: trades.length,
     best: byEdge[0]?.edge > 0 ? byEdge[0] : null,
     worst: byEdge.at(-1)?.edge < 0 ? byEdge.at(-1) : null,
-    monthsWon: game.values
+    months: game.values
       .slice(1)
-      .map((v, i) => v / game.values[i] > game.legend[i + 1] / game.legend[i]),
+      .map((v, i) => outcome(v / game.values[i] - game.legend[i + 1] / game.legend[i])),
   };
 }

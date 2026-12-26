@@ -197,26 +197,33 @@
     draw();
   }
 
+  // Editing the raccoon's answer starts from an empty table, so it can't be sent
+  // in as the player's own.
+  function dropAnswer() {
+    if (sent === "raccoon") moves = Desk.noMoves();
+    sent = null;
+  }
+
   function sell(lotId, ticker) {
+    dropAnswer();
     if (Desk.blocked(game(), moves, ticker, "sell")) {
       warn(ticker, `Take your ${COMPANIES[ticker].name} buy back to $0 before selling.`);
       return;
     }
     const quarters = ((moves.sells[lotId] ?? 0) + 1) % (Desk.QUARTERS + 1);
     moves = { ...moves, sells: { ...moves.sells, [lotId]: quarters } };
-    sent = null;
     clearWarning();
     draw();
   }
 
   function buy(ticker, step) {
+    dropAnswer();
     if (Desk.blocked(game(), moves, ticker, "buy")) {
       warn(ticker, `You're already selling ${COMPANIES[ticker].name}. Put those cards back before buying.`);
       return;
     }
     const steps = Math.max(0, (moves.buys[ticker] ?? 0) + step);
     moves = { ...moves, buys: { ...moves.buys, [ticker]: steps } };
-    sent = null;
     clearWarning();
     draw();
   }

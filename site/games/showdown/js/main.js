@@ -6,7 +6,7 @@ import { MONTHS, drawChart, percent } from './chart.js';
 import { ASSETS, ASSET_IDS, LEGENDS, MOVES, STRATEGIES, YEARS } from './content.js';
 import { MARKET } from './data.js';
 import {
-  START_CASH, canDouble, difficulty, isLocked, isOver, newGame, offers, play, previewMove, summary,
+  EVEN, START_CASH, canDouble, difficulty, isLocked, isOver, newGame, offers, outcome, play, previewMove, summary,
 } from './engine.js';
 import { isMuted, setMuted, sound } from './sound.js';
 
@@ -57,6 +57,8 @@ function show(screen, shortcuts = {}) {
 addEventListener('keydown', (event) => {
   if (event.ctrlKey || event.metaKey || event.altKey || event.repeat) return;
   if (document.querySelector('dialog[open]')) return;
+  // Enter and Space already press whichever button or link has the focus.
+  if ((event.key === 'Enter' || event.key === ' ') && event.target.closest('button, a')) return;
   const action = keys[event.key.toLowerCase()];
   if (action) {
     event.preventDefault();
@@ -230,12 +232,12 @@ function chartBox(game, withLazy) {
 }
 
 function sidebar(game, resolved) {
-  const { monthsWon } = summary(game);
+  const { months } = summary(game);
   const you = game.values.at(-1);
   const legend = game.legend[game.values.length - 1];
   const lead = (you - legend) / START_CASH;
   const showing = resolved ? game.month - 1 : game.month;
-  const even = Math.abs(lead) < 0.0005;
+  const even = outcome(lead) === 'tied';
   const score = (name, value, color) =>
     el('div', { cls: 'score', style: { '--c': color } },
       el('small', {}, name),
@@ -249,7 +251,7 @@ function sidebar(game, resolved) {
       el('b', {}, MONTHS[showing]),
       `${game.year}`,
       el('div', { cls: 'pips', 'aria-hidden': 'true' }, MONTHS.map((_, i) =>
-        el('i', { cls: i < monthsWon.length ? (monthsWon[i] ? 'won' : 'lost') : i === showing ? 'now' : '' })))),
+        el('i', { cls: months[i] ?? (i === showing ? 'now' : '') })))),
     score('You', you, 'var(--you)'),
     score(surname(game.legendId), legend, 'var(--legend)'),
     el('div', { cls: `lead ${even ? '' : lead > 0 ? 'up' : 'down'}` },
@@ -321,19 +323,24 @@ function turnScreen(game) {
   const news = YEARS[game.year].headlines[game.month];
   const mix = mixPanel(game.weights);
   let doubled = false;
+  let showing = null; // the card whose new mix is on show
+
+  const preview = (id) => {
+    showing = id;
+    mix.preview(id && previewMove(game.weights, id, { doubled: doubled && canDouble(id), start: game.start }));
+  };
 
   const cards = offers(game).map((id, i) => {
-    const look = () => mix.preview(previewMove(game.weights, id, { doubled: doubled && canDouble(id), start: game.start }));
     sound.deal(i);
     return handCard(id, i, {
       onclick: () => {
         sound.play();
         resultScreen(play(MARKET, game, id, doubled));
       },
-      onpointerenter: look,
-      onfocus: look,
-      onpointerleave: () => mix.preview(null),
-      onblur: () => mix.preview(null),
+      onpointerenter: () => preview(id),
+      onfocus: () => preview(id),
+      onpointerleave: () => preview(null),
+      onblur: () => preview(null),
     });
   });
 
@@ -346,6 +353,7 @@ function turnScreen(game) {
       sound.click();
       double.setAttribute('aria-pressed', String(doubled));
       for (const { id, text } of cards) text.textContent = moveText(MOVES[id], doubled);
+      preview(showing);
     },
   }, el('b', {}, '×2'), ' Double down', el('br'), `${game.doubles} left`);
 
@@ -368,8 +376,7 @@ function resultScreen(game) {
   const at = game.values.length - 1;
   const mine = game.values[at] / game.values[at - 1] - 1;
   const theirs = game.legend[at] / game.legend[at - 1] - 1;
-  const gap = mine - theirs;
-  const mood = Math.abs(gap) < 0.0005 ? 'even' : gap > 0 ? 'up' : 'down';
+  const month = outcome(mine - theirs);
   const move = MOVES[turn.moveId];
   const traded = turn.moveId !== 'hold' && Math.abs(turn.edge) >= 1;
   const next = () => {
@@ -394,7 +401,7 @@ function resultScreen(game) {
           `End of ${LONG_MONTHS[turn.month]} · You played ${move.name}${turn.doubled ? ' ×2' : ''}`,
           el('h2', {}, heading),
           [
-            mood !== 'even' && el('span', { cls: mood === 'up' ? 'good' : 'bad' }, mood === 'up' ? '▲ Month won. ' : '▼ Month lost. '),
+            month !== 'tied' && el('span', { cls: month === 'won' ? 'good' : 'bad' }, month === 'won' ? '▲ Month won. ' : '▼ Month lost. '),
             traded && `That card ${turn.edge > 0 ? 'made' : 'cost'} you ${money(Math.abs(turn.edge))} compared with doing nothing.`,
           ].filter(Boolean)),
         chartBox(game),
@@ -411,19 +418,28 @@ function lesson(game, result) {
   if (result.trades === 0) return 'You did nothing all year.';
   const gap = result.you - result.lazy;
   const points = `${Math.abs(gap * 100).toFixed(1)} points`;
-  if (Math.abs(gap) < 0.0005) return 'Your trades made no real difference.';
+  if (Math.abs(gap) < EVEN) return 'Your trades made no real difference.';
   return gap > 0
     ? `Your trades beat doing nothing by ${points}.`
     : `Doing nothing would have beaten your trades by ${points}.`;
 }
 
+const ENDINGS = {
+  won: { title: 'YOU WIN!', recap: 'I won.', felt: 'win', sound: 'win', gap: (dollars) => `${dollars} ahead of` },
+  lost: { title: 'DEFEATED', recap: 'I lost.', felt: 'lose', sound: 'lose', gap: (dollars) => `${dollars} behind` },
+  tied: { title: "IT'S A TIE", recap: 'We tied.', felt: 'green', sound: 'play', gap: () => 'level with' },
+};
+const SQUARES = { won: '🟩', lost: '🟥', tied: '⬜' };
+
 function endScreen(game) {
   const result = summary(game);
+  const won = result.verdict === 'won';
+  const ending = ENDINGS[result.verdict];
   const legend = LEGENDS[game.legendId];
   const gap = Math.abs(game.values.at(-1) - game.legend.at(-1));
-  if (result.won) award(game.legendId, game.year);
-  felt(result.won ? 'win' : 'lose');
-  sound[result.won ? 'win' : 'lose']();
+  if (won) award(game.legendId, game.year);
+  felt(ending.felt);
+  sound[ending.sound]();
 
   const card = (turn, label) => turn && el('p', {},
     `${label}: ${MOVES[turn.moveId].name}${turn.doubled ? ' ×2' : ''} in ${LONG_MONTHS[turn.month]}, which ${turn.edge > 0 ? 'made' : 'cost'} ${money(Math.abs(turn.edge))} that month.`);
@@ -432,8 +448,8 @@ function endScreen(game) {
 
   const recap = [
     `Trust Me Bro Backtests: ${game.year} vs ${legend.name}`,
-    result.monthsWon.map((won) => (won ? '🟩' : '🟥')).join(''),
-    `Me ${percent(result.you)}, ${surname(game.legendId)} ${percent(result.legend)}. ${result.won ? 'I won.' : 'I lost.'}`,
+    result.months.map((month) => SQUARES[month]).join(''),
+    `Me ${percent(result.you)}, ${surname(game.legendId)} ${percent(result.legend)}. ${ending.recap}`,
   ].join('\n');
   const copy = el('button', {
     cls: 'btn dark small',
@@ -447,12 +463,12 @@ function endScreen(game) {
     },
   }, 'Copy my result');
 
-  const title = el('h2', { tabindex: -1 }, result.won ? 'YOU WIN!' : 'DEFEATED');
+  const title = el('h2', { tabindex: -1 }, ending.title);
   show(
     el('section', { cls: 'end' },
-      el('div', { cls: 'verdict' }, sprite(result.won ? 'trophy' : game.legendId),
+      el('div', { cls: 'verdict' }, sprite(won ? 'trophy' : game.legendId),
         el('div', {}, title,
-          el('p', {}, `You finished ${game.year} ${money(gap)} ${result.won ? 'ahead of' : 'behind'} ${legend.name}.`))),
+          el('p', {}, `You finished ${game.year} ${ending.gap(money(gap))} ${legend.name}.`))),
       el('div', { cls: 'finals' },
         final('You', result.you, 'var(--you)'),
         final(legend.name, result.legend, 'var(--legend)'),
