@@ -58,9 +58,9 @@
   }
 
   function quip(s) {
-    if (s.profit > 0) return `Sell now and the tax man wants a bite of that ${dollars(s.profit)}. Not the whole bag, just the profit.`;
-    if (s.profit < 0) return "Sell now and there's no profit to bite. The tax man leaves hungry. So do you.";
-    return "Exactly what you paid. Nobody gets anything.";
+    if (s.profit > 0) return `Sell now and you'd owe tax on the ${dollars(s.profit)} profit.`;
+    if (s.profit < 0) return "Sell now and there's no profit to tax.";
+    return "Worth exactly what you paid, so there's no tax.";
   }
 
   function drawReceipt() {
@@ -72,10 +72,10 @@
       .map(([label, x]) => `<div><dt>${label}</dt><dd>${s ? dollars(x) : "--"}</dd></div>`).join("");
     $("total-label").textContent = s && s.profit < 0 ? "Loss" : "Profit";
     $("total").textContent = s ? dollars(s.profit) : "--";
-    $("quip").textContent = s ? quip(s) : `This bag doesn't exist yet. You buy it on ${day(lot.bought, { month: "long", day: "numeric" })}.`;
+    $("quip").textContent = s ? quip(s) : `You haven't bought this yet. You buy it on ${day(lot.bought, { month: "long", day: "numeric" })}.`;
     $("age").textContent = !s ? "" : s.daysToLongTerm
-      ? `Short-term bag. ${s.daysToLongTerm} more sleeps until it counts as long term.`
-      : "Long-term bag. Enjoy the nicer rate.";
+      ? `Short term. ${s.daysToLongTerm} more sleeps until it's long term.`
+      : "Long term, so it usually gets a lower tax rate.";
   }
 
   function showPicks() {

@@ -117,12 +117,12 @@
     const { bill } = result;
     if (sent === "raccoon") return "Watch and learn. I do this with trash cans.";
     if (sent) {
-      return { 3: "Barely a crumb! Who trained you?", 2: "Decent. I've eaten worse.", 1: "Delicious. Do it that way every time." }[Desk.stars(LEVELS[index], result, par)];
+      return { 3: "That's all I get?", 2: "Not bad. I've had bigger meals.", 1: "Delicious. Please never change." }[Desk.stars(LEVELS[index], result, par)];
     }
-    if (!bill.sold) return "Go on, tap a card. I'm hungry.";
-    if (bill.tax === 0) return "Zero? That's not a snack.";
-    if (bill.tax <= par + 0.5) return "Hmph. Slim pickings.";
-    return bill.tax > LEVELS[index].good ? "Ooh, a feast. Keep going." : "Mm, a light lunch.";
+    if (!bill.sold) return "Tap a card. I'm hungry.";
+    if (bill.tax === 0) return "Zero? I'm starving.";
+    if (bill.tax <= par + 0.5) return "Is that it?";
+    return bill.tax > LEVELS[index].good ? "A feast! Keep going." : "A light lunch.";
   }
 
   function drawReceipt(g, result) {
@@ -143,9 +143,9 @@
     if (!sent) return;
     $("stars").innerHTML = sent === "player" ? starRow(earned) : "";
     $("verdict").textContent = sent === "raccoon"
-      ? `The smallest possible bill with these cards is ${money(par)}.`
-      : earned === 3 ? `${money(bill.tax)} is the smallest bill possible. I checked every combination.`
-        : `You fixed it, but a ${money(par)} bill was possible.`;
+      ? `The lowest possible bill here is ${money(par)}.`
+      : earned === 3 ? `${money(bill.tax)} is the lowest bill possible.`
+        : `You fixed it, but the bill could have been ${money(par)}.`;
     $("lesson").textContent = g.level.lesson;
     $("next").textContent = index + 1 < LEVELS.length ? "Next client" : "Back to Gary";
     $("answer").hidden = sent === "raccoon" || earned === 3;
@@ -202,7 +202,7 @@
 
   function sell(lotId, ticker) {
     if (Desk.blocked(game(), moves, ticker, "sell")) {
-      warn(ticker, `Take your ${COMPANIES[ticker].name} buy back to $0 before selling any.`);
+      warn(ticker, `Take your ${COMPANIES[ticker].name} buy back to $0 before selling.`);
       return;
     }
     const quarters = ((moves.sells[lotId] ?? 0) + 1) % (Desk.QUARTERS + 1);
@@ -214,7 +214,7 @@
 
   function buy(ticker, step) {
     if (Desk.blocked(game(), moves, ticker, "buy")) {
-      warn(ticker, `You already picked ${COMPANIES[ticker].name} cards to sell. Put them back before buying more.`);
+      warn(ticker, `You're already selling ${COMPANIES[ticker].name}. Put those cards back before buying.`);
       return;
     }
     const steps = Math.max(0, (moves.buys[ticker] ?? 0) + step);

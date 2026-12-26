@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>How the sausage is made | DumbFi</title>
-<meta name="description" content="Where DumbFi's numbers come from, how the math is tested, what is fudged, and what the AI did.">
+<meta name="description" content="Where DumbFi's numbers come from, how the math is tested, what we simplified, and what the AI did.">
 <link rel="canonical" href="https://bcutrell.github.io/dumbfi/how-it-works/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="DumbFi">
 <meta property="og:title" content="How the sausage is made | DumbFi">
-<meta property="og:description" content="Where DumbFi's numbers come from, how the math is tested, what is fudged, and what the AI did.">
+<meta property="og:description" content="Where DumbFi's numbers come from, how the math is tested, what we simplified, and what the AI did.">
 <meta property="og:url" content="https://bcutrell.github.io/dumbfi/how-it-works/">
 <meta property="og:image" content="https://bcutrell.github.io/dumbfi/assets/previews/sausage.png">
 <meta property="og:image:width" content="1200">
@@ -30,7 +30,7 @@
   <div class="intro">
     <div>
       <h1>How the sausage is made</h1>
-      <p>The jokes are made up. A lot of the numbers aren't. Here is what goes into DumbFi, what is filler, and who was turning the crank.</p>
+      <p>Where the numbers come from, how we test the math, what we simplified, and who built it.</p>
     </div>
     <svg class="grinder" viewBox="0 0 34 24" aria-hidden="true">
       <path fill="#26262f" d="M5 5h16v2h-1v2h-2v2h7v9h-7v4H8v-4H6v-9h2V9H6V7H5z"/>
@@ -48,21 +48,21 @@
 
 <main class="band">
   <section class="panel" aria-labelledby="market-title">
-    <h2 id="market-title">1. The market meat</h2>
-    <p>Beat the Legends runs on real monthly returns. We downloaded them once and saved them, so nothing is live and nothing is invented. Pick an ingredient and crank out a year. These are the same numbers the game uses.</p>
+    <h2 id="market-title">1. The market data</h2>
+    <p>Beat the Legends uses real monthly returns that we downloaded and saved. Pick an investment and a year to see them.</p>
     <form class="controls" id="controls">
-      <label>Ingredient <select id="ingredient"></select></label>
+      <label>Investment <select id="ingredient"></select></label>
       <label>Year <select id="year"></select></label>
     </form>
     <p class="result pixel" id="result" role="status"></p>
     <ol class="links" id="links"></ol>
     <p class="hint" id="source"></p>
-    <noscript><p>The crank needs JavaScript. The rest of this page does not.</p></noscript>
+    <noscript><p>This part needs JavaScript.</p></noscript>
   </section>
 
   <section class="tests" aria-labelledby="tests-title">
-    <h2 id="tests-title">2. The taste tests</h2>
-    <p>A test is a sum where we already know the answer. The computer does the sum, and complains if it gets something else. These three come from Rebalance Rumble's tests. Each one sells 100 shares that cost $50 each.</p>
+    <h2 id="tests-title">2. The tests</h2>
+    <p>We give the code problems we already know the answer to and check that it gets them right. Here are three from Rebalance Rumble. Each one sells 100 shares that cost $50 each.</p>
     <div class="slips">
       <div class="slip">
         <h3>Held two years</h3>
@@ -83,7 +83,7 @@
         <p class="total">Tax <strong>$1,750</strong></p>
       </div>
       <div class="slip">
-        <h3>Oops</h3>
+        <h3>Sold at a loss</h3>
         <dl>
           <div><dt>Sold at</dt><dd>$30 each</dd></div>
           <div><dt>Loss</dt><dd>$2,000</dd></div>
@@ -95,96 +95,95 @@
     <div class="checks">
       <div>
         <h3>Rebalancing</h3>
-        <p>The tests check that a rebalance lands on its targets, that no money appears or vanishes on the way, and that a balanced portfolio is left alone. For each client's level, the computer also tries every way to sell the cards in quarters, to prove nobody can get a smaller tax bill than the raccoon.</p>
+        <p>A rebalance has to hit its targets without losing or creating money, and leave a balanced portfolio alone. For each client, a test also tries every way to sell the cards in quarters, to check that the raccoon's tax bill is the lowest possible.</p>
         <p><a href="https://github.com/bcutrell/dumbfi/blob/main/site/rebalance/tests/levels.test.js">Read the level tests</a> or <a href="https://github.com/bcutrell/dumbfi/blob/main/site/rebalance/tests/tax-lots.test.js">the rebalancing tests</a></p>
       </div>
       <div>
         <h3>Tax lots</h3>
-        <p>Two bags of Apple, same day, same number of shares. One must show $674 of profit and the other $183. A share held for exactly one year must still count as short term.</p>
+        <p>Two bags with the same number of Apple shares, checked on the same day, must show $674 and $183 of profit. Shares held for exactly one year must still count as short term.</p>
         <p><a href="https://github.com/bcutrell/dumbfi/blob/main/site/tax-dashboard/tests/lots.test.js">Read the tax lot tests</a></p>
       </div>
       <div>
         <h3>The game</h3>
-        <p>Ten full-year returns must land within half a percentage point of known figures. And if you hold only stocks and do nothing all year, you must tie with Jack Bogle. Every time.</p>
+        <p>Ten full-year returns must be within half a percentage point of known figures. If you hold only stocks and never trade, you must tie with Jack Bogle.</p>
         <p><a href="https://github.com/bcutrell/dumbfi/blob/main/site/games/showdown/test/engine.test.js">Read the game tests</a></p>
       </div>
     </div>
-    <p class="catch"><b>The catch:</b> tests show the math does what we meant. They can't show that we meant the right thing. They do run by themselves every time the site is published, and one bad sum stops the whole delivery.</p>
+    <p class="catch">The tests run every time the site is published, and a failure stops the update. They can still miss a mistake if we misunderstood a rule in the first place.</p>
   </section>
 
   <section aria-labelledby="filler-title">
-    <h2 id="filler-title">3. The filler</h2>
-    <p>Real money is fiddly. We left out plenty of fiddly bits, and here they are.</p>
+    <h2 id="filler-title">3. What's real and what's simplified</h2>
     <div class="labels">
       <article class="label">
         <h3>Beat the Legends</h3>
-        <h4>Real meat</h4>
+        <h4>Real</h4>
         <ul>
-          <li>Every monthly return, in all eight years.</li>
+          <li>The monthly returns for all eight years.</li>
           <li>Buffett is Berkshire Hathaway's share price. Bogle is the Vanguard 500 fund. Wood is the ARK Innovation ETF.</li>
         </ul>
-        <h4>Filler</h4>
+        <h4>Simplified</h4>
         <ul>
-          <li>You get one move a month, and we only look at month ends. Oil fell below zero on April 20, 2020, but it was back above by month end, so the game never sees it.</li>
-          <li>Dalio follows his published All Weather recipe, with oil standing in for commodities. His real fund is private.</li>
-          <li>Gold and oil are the price of the stuff, not a fund you could have bought.</li>
-          <li>Tech is the Nasdaq without its dividends.</li>
-          <li>Trades cost a flat 0.1%. There are no taxes.</li>
-          <li>AI wrote the headlines from memory, then checked all 96 and reworded 7. For many of them, mostly from 2013 on, it matched the title of a dated news story and didn't read the whole thing. <a href="../games/showdown/headlines.html">See every source</a>.</li>
+          <li>You get one move a month, and we only use month-end prices. Oil fell below zero on April 20, 2020, but recovered by month end, so the game misses it.</li>
+          <li>Dalio's real fund is private, so he follows his published All Weather mix, with oil in place of commodities.</li>
+          <li>Gold and oil use market prices. A real fund's returns would be a bit different.</li>
+          <li>Tech is the Nasdaq, without dividends.</li>
+          <li>Trades cost 0.1%. There are no taxes.</li>
+          <li>AI wrote the 96 headlines from memory, then checked them all and reworded 7. For many, mostly from 2013 on, it only checked the title of a news story from the time. <a href="../games/showdown/headlines.html">See every source</a>.</li>
         </ul>
       </article>
       <article class="label">
         <h3>Rebalance Rumble</h3>
-        <h4>Real meat</h4>
+        <h4>Real</h4>
         <ul>
-          <li>Tax is on the profit, not the whole sale.</li>
-          <li>Holding for more than a year gets a lower rate.</li>
-          <li>Which shares you sell first changes the bill.</li>
-          <li>Losses cancel gains. Short-term and long-term each settle up first, then a loss on one side cancels gains on the other.</li>
-          <li>Sell at a loss within 30 days of buying more, and that loss has to wait. That's a wash sale, and the client levels count it.</li>
+          <li>You're only taxed on profit.</li>
+          <li>Shares held for more than a year get a lower rate.</li>
+          <li>Which shares you sell changes the bill.</li>
+          <li>Losses cancel gains. Short-term and long-term are added up separately first, then a loss in one cancels gains in the other.</li>
+          <li>If you sell at a loss within 30 days of buying more, you can't use that loss yet. That's a wash sale. The client levels include it.</li>
         </ul>
-        <h4>Filler</h4>
+        <h4>Simplified</h4>
         <ul>
-          <li>The clients, companies, prices and news are invented. So is the raccoon.</li>
+          <li>The clients, companies, prices and news are made up. So is the raccoon.</li>
           <li>Everyone pays 35% on short-term profit and 15% on long-term. Real rates depend on your income.</li>
-          <li>No state taxes. Leftover losses are shown, but never used on a later bill. In real life, up to $3,000 a year can also go against other income, like your pay. Free play ignores wash sales.</li>
-          <li>Each client's level is a single day, so nobody can wait for a better rate. The tax isn't taken out of the portfolio.</li>
-          <li>Trading is free. Free play deals in slivers of a share, and the client levels sell quarters of a card and buy in $1,000 steps.</li>
+          <li>There are no state taxes, and free play ignores wash sales. Leftover losses are shown but never used. In real life, up to $3,000 a year can reduce other income, like your pay.</li>
+          <li>Each client's level is one day, so you can't wait for a lower rate. The tax isn't taken out of the portfolio.</li>
+          <li>Trading is free. In the client levels you sell in quarters of a card and buy in $1,000 steps. Free play can trade part of a share.</li>
         </ul>
       </article>
       <article class="label">
         <h3>Tax Lot Dashboard</h3>
-        <h4>Real meat</h4>
+        <h4>Real</h4>
         <ul>
-          <li>Apple and Exxon prices from 2024, saved in our code.</li>
-          <li>The one-year rule, counted on a real calendar.</li>
+          <li>Apple and Exxon prices from 2024.</li>
+          <li>The one-year rule for lower tax rates.</li>
         </ul>
-        <h4>Filler</h4>
+        <h4>Simplified</h4>
         <ul>
-          <li>Nobody bought these bags. They are pretend.</li>
-          <li>Prices are adjusted for dividends, so they can be a little lower than the price you'd have seen that day.</li>
-          <li>Each brick is about $100, so the stacks are rounded. The receipt is to the nearest dollar.</li>
-          <li>You see one day a month. December stops on the 30th, because our price file does.</li>
-          <li>It shows profit, never an actual tax bill.</li>
+          <li>The purchases are made up.</li>
+          <li>Prices are adjusted for dividends, so they can be a little lower than the real price that day.</li>
+          <li>Each brick is about $100, so the stacks are rounded. The receipt is rounded to the dollar.</li>
+          <li>You see one day a month. December stops on the 30th because our data does.</li>
+          <li>It shows profit, but not the tax bill.</li>
         </ul>
       </article>
     </div>
-    <p>And the news ticker on the home page? Pure filler. Even the percentages.</p>
+    <p>The news ticker on the home page is all made up.</p>
   </section>
 
   <section class="panel kitchen" aria-labelledby="ai-title">
     <h2 id="ai-title">4. Who turned the crank</h2>
     <p class="lead">Finance ideas I've been tinkering with for years, supercharged by Claude.</p>
-    <p>Claude, an AI made by Anthropic, wrote this website: the code, the pixel art, most of the jokes and this page. It wrote the tests too, so some of the homework was marked by the student. If something here smells off, please say so.</p>
+    <p>Claude, an AI made by Anthropic, wrote the code, the pixel art, most of the jokes and this page. It also wrote the tests, so it was grading its own homework. If something looks wrong, please tell me.</p>
     <p class="actions">
-      <a class="btn btn-red" href="https://github.com/bcutrell/dumbfi/issues/new">Report a bad sausage</a>
+      <a class="btn btn-red" href="https://github.com/bcutrell/dumbfi/issues/new">Report a mistake</a>
       <a href="https://github.com/bcutrell/dumbfi">See all the code</a>
     </p>
   </section>
 </main>
 
 <footer class="band">
-  <p><strong>This is not financial or tax advice.</strong> It is barely a sausage.</p>
+  <p><strong>This is not financial or tax advice.</strong></p>
 </footer>
 </body>
 </html>

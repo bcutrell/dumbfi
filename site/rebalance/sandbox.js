@@ -12,9 +12,9 @@
   const NEWS = [
     { id: "calm", label: "Calm Tuesday", text: "Nothing happened. Analysts baffled.", moves: {} },
     { id: "cheese", label: "Cheese boom", text: "Moon confirmed as cheddar. Moon Cheese Co. up 60%.", moves: { MOON: 1.6 } },
-    { id: "bath", label: "Bath ban", text: "Nation switches to showers. Rubber Duck Holdings down 60%.", moves: { DUCK: 0.4 } },
+    { id: "bath", label: "Bath ban", text: "Everyone switches to showers. Rubber Duck Holdings down 60%.", moves: { DUCK: 0.4 } },
     { id: "socks", label: "Sock miracle", text: "Every missing sock found behind one dryer. Lost Sock Recovery doubles.", moves: { SOCK: 2 } },
-    { id: "oops", label: "Everything oops", text: "Market trips over own shoelaces. All stocks down 45%.", moves: { MOON: 0.55, DUCK: 0.55, SOCK: 0.55, NAPS: 0.55 } },
+    { id: "oops", label: "Everything oops", text: "Nobody knows why. All stocks down 45%.", moves: { MOON: 0.55, DUCK: 0.55, SOCK: 0.55, NAPS: 0.55 } },
   ];
 
   const SELECTORS = [
@@ -125,7 +125,7 @@
     }
     const off = Object.values(T.drift(holdings(state), p)).reduce((sum, d) => sum + Math.abs(d), 0) / 2;
     $("wonk").textContent = trades.length
-      ? `Wonkiness: ${Math.round(off * 100)}% of your money is in the wrong pile.`
+      ? `Wonkiness: ${Math.round(off * 100)}% of your money is in the wrong place.`
       : "Wonkiness: none. Everything is where you want it.";
   }
 
@@ -145,12 +145,12 @@
 
   function quip(bill, settled) {
     const { tax } = bill;
-    if (settled) return tax > 0 ? "Pleasure doing business. Mostly mine." : "You got away this time.";
-    if (!bill.sold) return "No sales, no snacks. I'll wait.";
-    if (bill.lossLeft > 0) return "Losses? No tax?! This is a dark day.";
+    if (settled) return tax > 0 ? "Pleasure doing business." : "You got away with it.";
+    if (!bill.sold) return "Nothing sold yet. I'll wait.";
+    if (bill.lossLeft > 0) return "No tax? This is a dark day.";
     if (tax < 100) return "That's it? I have kits to feed.";
-    if (tax < 500) return "Ooh. Shiny. Don't mind if I do.";
-    return "JACKPOT! I'm getting a bigger bin!";
+    if (tax < 500) return "Don't mind if I do.";
+    return "Jackpot! I need a bigger bin!";
   }
 
   function drawBill(trades) {
@@ -208,8 +208,8 @@
     $("undo").disabled = history.length === 0;
     $("challenge").classList.toggle("won", state.won);
     $("dare").textContent = state.won
-      ? "You did it! The raccoon is telling everyone you cheated. (You didn't. You waited.)"
-      : `From a fresh start, with the starting targets and a calm market, make your first rebalance cost less than ${money(DARE)}. Hint: naps are a strategy.`;
+      ? "You did it! The raccoon says you cheated."
+      : `Start over, keep the starting targets and Calm Tuesday, and get your first rebalance under ${money(DARE)} in tax. Hint: take a nap.`;
   }
 
   // --- Moves ---

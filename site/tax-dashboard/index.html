@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Tax Lot Dashboard | DumbFi</title>
-<meta name="description" content="Three bags of shares, three receipts, and why the tax man cares which one you open.">
+<meta name="description" content="See how the price you paid for shares changes the profit you're taxed on.">
 <link rel="canonical" href="https://bcutrell.github.io/dumbfi/tax-dashboard/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="DumbFi">
 <meta property="og:title" content="Tax Lot Dashboard | DumbFi">
-<meta property="og:description" content="Three bags of shares, three receipts, and why the tax man cares which one you open.">
+<meta property="og:description" content="See how the price you paid for shares changes the profit you're taxed on.">
 <meta property="og:url" content="https://bcutrell.github.io/dumbfi/tax-dashboard/">
 <meta property="og:image" content="https://bcutrell.github.io/dumbfi/assets/previews/tax-lots.png">
 <meta property="og:image:width" content="1200">
@@ -26,7 +26,7 @@
 <header class="band top">
   <nav class="topbar"><a href="../">&lt; All DumbFi toys</a></nav>
   <h1>Tax Lot Dashboard</h1>
-  <p>Every time you buy shares, they go in their own bag with a receipt stapled on. That bag is a tax lot. When you sell, the tax man reads the receipt.</p>
+  <p>Every time you buy shares, they go in a bag with the receipt. That bag is called a tax lot. When you sell, you're taxed on the difference between the sale price and the receipt.</p>
 </header>
 
 <main class="band">
@@ -37,13 +37,13 @@
 
   <div class="stage">
     <section class="panel" aria-labelledby="graph-title">
-      <h2 id="graph-title">2. Stack the bricks</h2>
-      <p class="hint">Each brick is about $100. Pick a month to update the receipt.</p>
+      <h2 id="graph-title">2. Pick a month</h2>
+      <p class="hint">Each brick is about $100. Tap a month to update the receipt.</p>
       <div id="graph" class="graph"></div>
       <ul class="key">
         <li><i id="key-paid" class="brick"></i>What you paid</li>
-        <li><i class="brick gained"></i>Profit on top</li>
-        <li><i class="brick lost"></i>Money that left</li>
+        <li><i class="brick gained"></i>Profit</li>
+        <li><i class="brick lost"></i>Loss</li>
         <li><i class="dash"></i>Price on the receipt</li>
       </ul>
     </section>
@@ -59,18 +59,18 @@
   </div>
 
   <section class="panel" aria-labelledby="learn-title">
-    <h2 id="learn-title">Bag wisdom</h2>
+    <h2 id="learn-title">How it works</h2>
     <div class="facts">
-      <div><h3>Same stock, new receipt</h3><p>Both Apple bags hold the same shares. The old one cost less, so selling it means more profit to tax.</p></div>
-      <div><h3>No sale, no bill</h3><p>Until you sell, it's just a bag with feelings.</p></div>
-      <div><h3>Losses help a bit</h3><p>Sell a loser and the loss can cancel out profit from another bag.</p></div>
-      <div><h3>Old bags get a deal</h3><p>Hold one for more than a year and the tax rate is usually lower.</p></div>
+      <div><h3>Price matters</h3><p>Both Apple bags hold the same number of shares. The older one cost less, so selling it means more profit to tax.</p></div>
+      <div><h3>No sale, no tax</h3><p>You don't owe tax on the profit until you sell.</p></div>
+      <div><h3>Losses help</h3><p>A loss on one bag can cancel profit from another.</p></div>
+      <div><h3>Time helps</h3><p>Hold a bag for more than a year and the tax rate is usually lower.</p></div>
     </div>
   </section>
 </main>
 
 <footer class="band">
-  <p><strong>This is a toy, not tax advice.</strong> The bags are pretend. The prices are real ones from 2024, adjusted for dividends. Please do not hand this page to an accountant.</p>
+  <p><strong>This is a toy, not tax advice.</strong> The purchases are made up. The prices are real, from 2024, and adjusted for dividends.</p>
 </footer>
 <script src="../assets/swirl.js"></script>
 <script src="lots.js"></script>
