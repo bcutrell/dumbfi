@@ -2,14 +2,29 @@
 const meaning = document.getElementById("meaning");
 const letters = document.querySelectorAll(".letter");
 
+function explain(letter) {
+  const word = document.createElement("b");
+  word.textContent = letter.dataset.word;
+  const text = document.createElement("span");
+  text.append(word, letter.dataset.meaning);
+  return text;
+}
+
+// Invisible copies of every answer hold the space open, so a tap never moves the page.
+for (const letter of letters) {
+  const spacer = explain(letter);
+  spacer.className = "spacer";
+  spacer.setAttribute("aria-hidden", "true");
+  meaning.append(spacer);
+}
+
+let shown;
 for (const letter of letters) {
   letter.addEventListener("click", () => {
     for (const other of letters) other.setAttribute("aria-pressed", String(other === letter));
-    const word = document.createElement("b");
-    word.textContent = letter.dataset.word;
-    const text = document.createElement("span");
-    text.append(word, letter.dataset.meaning);
-    meaning.replaceChildren(text);
+    shown?.remove();
+    shown = explain(letter);
+    meaning.append(shown);
   });
 }
 

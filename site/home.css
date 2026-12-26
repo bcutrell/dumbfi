@@ -63,12 +63,13 @@ footer {
   display: grid;
   align-items: center;
   max-width: 34em;
-  min-height: 5em;
   margin: 12px auto 0;
   color: var(--text-dim);
 }
 
-.meaning:empty { min-height: 0; }
+/* The answers share one cell, which is as tall as the longest. */
+.meaning > * { grid-area: 1 / 1; }
+.meaning > .spacer { visibility: hidden; }
 
 .meaning b {
   display: block;
