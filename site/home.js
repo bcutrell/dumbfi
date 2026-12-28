@@ -117,6 +117,24 @@ const SPRITES = {
     ".KGGGKKPPPKKPPPK",
     ".KKKKKKKKKKKKKKK",
   ],
+  machine: [
+    ".......KK.......",
+    "......KRRK......",
+    ".......KK.......",
+    "..KKKKKKKKKKKK..",
+    "..KLLLLLLLLLLK..",
+    "..KLKKKKKKKKLK..",
+    "KKKLKNNKKNNKLKKK",
+    "KGKLKNNKKNNKLKGK",
+    "KGKLKKKKKKKKLKGK",
+    "KKKLKKGGGGKKLKKK",
+    "..KLKKKKKKKKLK..",
+    "..KLLLLLLLLLLK..",
+    "..KKKKKKKKKKKK..",
+    "....KPPKKPPK....",
+    "....KPPKKPPK....",
+    "....KKKKKKKK....",
+  ],
 };
 
 for (const canvas of document.querySelectorAll("[data-sprite]")) {
