@@ -24,6 +24,13 @@ test("a losing lot has lost bricks and no gained ones", () => {
   assert.deepEqual([lot.kept, lot.gained, lot.lost], [21, 0, 4]);
 });
 
+test("tax is a share of the profit, and a loss owes nothing", () => {
+  const a = lotAt(oldApple, DECEMBER);
+  assert.deepEqual([a.rate, a.tax, a.taxIfLongTerm], [0.35, 236, 101]);
+  assert.equal(lotAt(newApple, DECEMBER).tax, 64);
+  assert.equal(lotAt(exxon, DECEMBER).tax, 0);
+});
+
 test("a lot does not exist before it is bought", () => {
   assert.equal(lotAt(newApple, 5), null);
   assert.notEqual(lotAt(newApple, 6), null);

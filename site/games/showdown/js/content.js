@@ -16,36 +16,31 @@ export const LEGENDS = {
     name: 'Warren Buffett',
     tag: 'The Oracle',
     blurb: 'Buys good companies and holds them for decades.',
-    how: "You play against the real Berkshire Hathaway share price.",
     mix: { berkshire: 1 },
   },
   dalio: {
     name: 'Ray Dalio',
     tag: 'The Weatherman',
     blurb: 'Owns a bit of everything, just in case.',
-    how: "You play against his published All Weather mix: 30% stocks, 55% Treasuries, 7.5% gold and 7.5% commodities (we use oil). His real fund is private.",
     mix: { stocks: 0.3, bonds: 0.4, mediumBonds: 0.15, gold: 0.075, oil: 0.075 },
   },
   bogle: {
     name: 'Jack Bogle',
     tag: 'The Haystack',
     blurb: 'Buys the whole market and never trades.',
-    how: "You play against the Vanguard 500 index fund he created.",
     mix: { stocks: 1 },
   },
   wood: {
     name: 'Cathie Wood',
     tag: 'The Futurist',
     blurb: 'Bets big on robots, rockets and gene editing.',
-    how: "You play against the real ARK Innovation ETF. It launched in late 2014, so older years are locked.",
     mix: { ark: 1 },
     firstYear: 2015,
   },
   monkey: {
     name: 'Dart Monkey',
     tag: 'The Professional',
-    blurb: 'Picks at random every month. Still beats plenty of experts.',
-    how: "You play against a random number generator.",
+    blurb: 'Picks at random every month.',
     random: true,
   },
 };
@@ -91,6 +86,17 @@ export const MOVES = {
   yolo: { name: 'YOLO', amount: 0.5, to: 'tech', blurb: 'Move 50% into tech.' },
   reset: { name: 'Rebalance', reset: true, blurb: 'Go back to your starting mix.' },
   hold: { name: 'Do Nothing', hold: true, blurb: 'Keep what you have. No fee.' },
+};
+
+// The line at the end of a game. engine.js picks which one.
+export const LESSONS = {
+  still: "Doing nothing is a real strategy. It costs no fees.",
+  panic: 'Selling in a panic can mean missing the rebound.',
+  rebalance: 'Rebalancing keeps one winner from taking over your portfolio.',
+  oneCard: 'One lucky month can make a whole year look smart.',
+  won: "Your trades paid off. Even most experts can't do that every year.",
+  lost: 'More trading doesn\'t mean more money.',
+  tied: 'All that trading got you about the same as doing nothing.',
 };
 
 // Twelve headlines per year, January to December. Each one was public in the

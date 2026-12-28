@@ -58,9 +58,10 @@
   }
 
   function quip(s) {
-    if (s.profit > 0) return `Sell now and you'd owe tax on the ${dollars(s.profit)} profit.`;
-    if (s.profit < 0) return "Sell now and there's no profit to tax.";
-    return "Worth exactly what you paid, so there's no tax.";
+    if (s.profit < 0) return "No profit, so no tax.";
+    if (s.profit === 0) return "No profit, so no tax.";
+    if (!s.daysToLongTerm) return "Held for more than a year.";
+    return `Wait ${s.daysToLongTerm} more days and the tax on this profit is ${dollars(s.taxIfLongTerm)}.`;
   }
 
   function drawReceipt() {
@@ -68,14 +69,12 @@
     const s = lotAt(lot, month);
     $("receipt-title").textContent = lot.name;
     $("when").textContent = day(DATES[month], { month: "long", day: "numeric", year: "numeric" });
-    $("lines").innerHTML = [["You paid", s && s.paid], ["Worth now", s && s.worth]]
-      .map(([label, x]) => `<div><dt>${label}</dt><dd>${s ? dollars(x) : "--"}</dd></div>`).join("");
-    $("total-label").textContent = s && s.profit < 0 ? "Loss" : "Profit";
-    $("total").textContent = s ? dollars(s.profit) : "--";
-    $("quip").textContent = s ? quip(s) : `You haven't bought this yet. You buy it on ${day(lot.bought, { month: "long", day: "numeric" })}.`;
-    $("age").textContent = !s ? "" : s.daysToLongTerm
-      ? `Short term. ${s.daysToLongTerm} more days until it's long term.`
-      : "Long term, so it usually gets a lower tax rate.";
+    const lines = [["You paid", s?.paid], ["Worth now", s?.worth], [s?.profit < 0 ? "Loss" : "Profit", s?.profit]];
+    $("lines").innerHTML = lines.map(([label, x]) => `<div><dt>${label}</dt><dd>${s ? dollars(x) : "--"}</dd></div>`).join("");
+    $("total-label").textContent = s?.tax ? `Tax at ${s.rate * 100}%` : "Tax";
+    $("total").textContent = s ? dollars(s.tax) : "--";
+    $("peek").textContent = s ? `${lot.name}, ${day(DATES[month], { month: "short" })}: ${dollars(s.tax)} tax` : `${lot.name}: not bought yet`;
+    $("quip").textContent = s ? quip(s) : `You buy this on ${day(lot.bought, { month: "long", day: "numeric" })}.`;
   }
 
   function showPicks() {

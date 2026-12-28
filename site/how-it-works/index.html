@@ -31,7 +31,6 @@
   <div class="intro">
     <div>
       <h1>How the sausage is made</h1>
-      <p>Where the numbers come from and how the site was built.</p>
     </div>
     <svg class="grinder" viewBox="0 0 34 24" aria-hidden="true">
       <path fill="#26262f" d="M5 5h16v2h-1v2h-2v2h7v9h-7v4H8v-4H6v-9h2V9H6V7H5z"/>
@@ -50,7 +49,7 @@
 <main class="band">
   <section class="panel" aria-labelledby="market-title">
     <h2 id="market-title">1. The market data</h2>
-    <p>Trust Me Bro Backtests uses real monthly returns that we downloaded and saved. Pick an investment and a year to see them.</p>
+    <p>Trust Me Bro Backtests uses real monthly returns. Pick some to see.</p>
     <form class="controls" id="controls">
       <label>Investment <select id="ingredient"></select></label>
       <label>Year <select id="year"></select></label>
@@ -63,7 +62,7 @@
 
   <section aria-labelledby="tests-title">
     <h2 id="tests-title">2. The tests</h2>
-    <p>We check the code against answers we already know. Here are three from Rebalance Rumble. Each one sells 100 shares that cost $50 each.</p>
+    <p>We check the code against known answers. Each of these sells 100 shares that cost $50 each.</p>
     <div class="slips">
       <div class="slip">
         <h3>Held two years</h3>
@@ -93,23 +92,8 @@
         <p class="total">Can cancel tax of <strong>$300</strong></p>
       </div>
     </div>
-    <div class="checks">
-      <div>
-        <h3>Rebalancing</h3>
-        <p>For each client, a test tries every way to sell the cards, to check that the raccoon's tax bill is the lowest possible.</p>
-        <p><a href="https://github.com/bcutrell/dumbfi/blob/main/site/rebalance/tests/levels.test.js">Read the level tests</a> or <a href="https://github.com/bcutrell/dumbfi/blob/main/site/rebalance/tests/tax-lots.test.js">the rebalancing tests</a></p>
-      </div>
-      <div>
-        <h3>Tax lots</h3>
-        <p>The two Apple bags must show $674 and $183 of profit at the end of the year.</p>
-        <p><a href="https://github.com/bcutrell/dumbfi/blob/main/site/tax-dashboard/tests/lots.test.js">Read the tax lot tests</a></p>
-      </div>
-      <div>
-        <h3>The game</h3>
-        <p>Ten full-year returns must be within half a percentage point of known figures.</p>
-        <p><a href="https://github.com/bcutrell/dumbfi/blob/main/site/games/showdown/test/engine.test.js">Read the game tests</a></p>
-      </div>
-    </div>
+    <p>Other tests try every way to fix each client's portfolio, and compare ten yearly returns with known figures.</p>
+    <p>Read the tests: <a href="https://github.com/bcutrell/dumbfi/blob/main/site/rebalance/tests/levels.test.js">clients</a>, <a href="https://github.com/bcutrell/dumbfi/blob/main/site/rebalance/tests/tax-lots.test.js">rebalancing</a>, <a href="https://github.com/bcutrell/dumbfi/blob/main/site/rebalance/tests/exception-tickets.test.js">Exception Desk</a>, <a href="https://github.com/bcutrell/dumbfi/blob/main/site/tax-dashboard/tests/lots.test.js">tax lots</a>, <a href="https://github.com/bcutrell/dumbfi/blob/main/site/games/showdown/test/engine.test.js">Backtests</a>.</p>
     <p class="catch">If a test fails, the site doesn't update.</p>
   </section>
 
@@ -125,30 +109,27 @@
         </ul>
         <h4>Simplified</h4>
         <ul>
-          <li>Only month-end prices are used, so the game misses oil going below zero in April 2020.</li>
-          <li>Dalio's real fund is private, so he follows his published All Weather mix, with oil in place of commodities.</li>
-          <li>Gold and oil use market prices. A real fund's returns would be a bit different.</li>
+          <li>Only month-end prices count, so oil never goes below zero in 2020.</li>
+          <li>Dalio's fund is private, so he follows his published All Weather mix, with oil for commodities.</li>
+          <li>Gold and oil use market prices. Real oil funds often did worse.</li>
           <li>Tech is the Nasdaq, without dividends.</li>
           <li>Trades cost 0.1%. There are no taxes.</li>
-          <li>AI wrote the 96 headlines from memory, then checked them all and reworded 7. For many, mostly from 2013 on, it only checked the title of a news story from the time. <a href="../games/showdown/headlines.html">See every source</a>.</li>
+          <li>AI wrote the 96 headlines from memory, then checked them. For many, it only checked a news story's title. <a href="../games/showdown/headlines.html">See every source</a>.</li>
         </ul>
       </article>
       <article class="label">
         <h3>Rebalance Rumble</h3>
         <h4>Real</h4>
         <ul>
-          <li>Shares held for more than a year get a lower rate.</li>
-          <li>Which shares you sell changes the bill.</li>
-          <li>Losses cancel gains.</li>
-          <li>The client levels include wash sales.</li>
+          <li>The rules on holding periods, losses, wash sales, stock splits, retirement accounts and donated shares.</li>
         </ul>
         <h4>Simplified</h4>
         <ul>
           <li>The clients, companies, prices and news are made up.</li>
           <li>Everyone pays 35% on short-term profit and 15% on long-term. Real rates depend on your income.</li>
-          <li>There are no state taxes, and leftover losses aren't used. In real life, up to $3,000 a year can reduce other income. Free play ignores wash sales.</li>
-          <li>The tax isn't taken out of the portfolio.</li>
-          <li>Trading is free.</li>
+          <li>There are no state taxes, and leftover losses aren't used. Free play ignores wash sales.</li>
+          <li>Trading is free, and the tax isn't taken out of the portfolio.</li>
+          <li>The Exception Desk has one right answer per account. Real life may not.</li>
         </ul>
       </article>
       <article class="label">
@@ -161,9 +142,8 @@
         <h4>Simplified</h4>
         <ul>
           <li>The purchases are made up.</li>
-          <li>Prices are adjusted for dividends, so they can be a little lower than the real price that day.</li>
-          <li>The brick stacks are rounded to about $100.</li>
-          <li>It shows profit, but not the tax bill.</li>
+          <li>Prices are adjusted for dividends, so they can be a bit low.</li>
+          <li>Tax rates are the same as in Rebalance Rumble.</li>
         </ul>
       </article>
     </div>
@@ -172,7 +152,7 @@
   <section class="panel" aria-labelledby="ai-title">
     <h2 id="ai-title">4. Who turned the crank</h2>
     <p class="lead">Finance ideas I've been tinkering with for years, supercharged by Claude.</p>
-    <p>Claude, an AI made by Anthropic, wrote the code, the pixel art, most of the jokes and this page. It also wrote the tests.</p>
+    <p>Claude, an AI made by Anthropic, wrote the code, the tests, the pixel art, most of the jokes and this page.</p>
     <p class="actions">
       <a class="btn btn-red" href="https://github.com/bcutrell/dumbfi/issues/new">Report a mistake</a>
       <a href="https://github.com/bcutrell/dumbfi">See all the code</a>

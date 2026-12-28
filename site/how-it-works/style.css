@@ -32,10 +32,9 @@ select {
 .links li:last-child::after { display: none; }
 
 /* Test slips and ingredient labels are printed on card */
-.slips, .labels, .checks { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; margin: 24px 0; }
+.slips, .labels { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; margin: 24px 0; }
 .slip, .label { padding: 20px; background: var(--face); color: var(--ink); border: 4px solid var(--ink); border-radius: var(--radius); }
 .total { flex-wrap: nowrap; gap: 0; margin: 0; }
-.checks { gap: 24px 36px; margin-top: 36px; }
 .catch { padding-top: 16px; border-top: 4px solid var(--line); max-width: none; }
 
 .label h3 { padding-bottom: 10px; border-bottom: 8px solid var(--ink); }
@@ -49,7 +48,7 @@ select {
 footer { margin-top: 28px; }
 
 @media (max-width: 960px) {
-  .slips, .labels, .checks { grid-template-columns: minmax(0, 1fr); }
+  .slips, .labels { grid-template-columns: minmax(0, 1fr); }
 }
 @media (max-width: 600px) {
   .intro { flex-direction: column; align-items: flex-start; }

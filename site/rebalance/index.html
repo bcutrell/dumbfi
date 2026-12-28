@@ -27,7 +27,6 @@
 <header class="band top">
   <nav class="topbar"><a href="../">&lt; All DumbFi toys</a></nav>
   <h1>Rebalance Rumble</h1>
-  <p>Fix six messy portfolios and pay the tax raccoon as little as you can.</p>
 </header>
 
 <main class="band">
@@ -38,7 +37,7 @@
     <div>
       <h2 id="client-title" tabindex="-1"></h2>
       <p id="story"></p>
-      <p class="hint"><b>How to play:</b> tap a card to sell a quarter of it. Tap again to sell more. A fifth tap resets it. Use + to buy. Get every marker into its green zone, then send your trades.</p>
+      <p id="how" class="hint">Get every marker into the green for the least tax. Tap a card to sell a quarter of it. Tap + to buy.</p>
     </div>
   </section>
 
@@ -63,7 +62,7 @@
       <div id="result" tabindex="-1" hidden>
         <div id="stars" class="stars"></div>
         <p id="verdict"></p>
-        <p id="lesson"></p>
+        <p class="learned"><b>What you learned</b> <span id="lesson"></span></p>
         <button id="next" class="btn btn-red go" type="button"></button>
         <button id="retry" class="plain" type="button">Try again</button>
         <button id="answer" class="plain" type="button">Show the raccoon's trades</button>
@@ -71,7 +70,7 @@
     </aside>
   </div>
 
-  <section class="panel" aria-labelledby="notes-title">
+  <section id="notes-panel" class="panel" aria-labelledby="notes-title">
     <h2 id="notes-title">The raccoon's notes</h2>
     <ul id="notes" class="notes"></ul>
   </section>
@@ -79,12 +78,11 @@
   <section class="panel" aria-labelledby="learn-title">
     <h2 id="learn-title">The rules</h2>
     <div class="facts">
-      <div><h3>Limits</h3><p>Trade any pile that's outside its range. Leave the rest alone.</p></div>
-      <div><h3>Tax lots</h3><p>Each card is shares bought at one time. You pick which to sell.</p></div>
-      <div><h3>Tax rates</h3><p>15% on profit if you held for more than a year. Otherwise 35%.</p></div>
-      <div><h3>Losses</h3><p>Losses cancel gains, unless you bought more of the same thing within 30 days. That's a wash sale.</p></div>
+      <div><h3>Tax lots</h3><p>Each card is shares bought at one time.</p></div>
+      <div><h3>Tax rates</h3><p>15% if held for more than a year. Otherwise 35%.</p></div>
+      <div><h3>Losses</h3><p>They cancel gains, unless you buy the same thing within 30 days. That's a wash sale.</p></div>
     </div>
-    <p><a href="sandbox.html">Try free play</a>, with no clients or limits.</p>
+    <p>More to play: <a href="exceptions.html">the Exception Desk</a> and <a href="sandbox.html">free play</a>.</p>
   </section>
 </main>
 

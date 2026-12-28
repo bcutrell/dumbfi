@@ -23,7 +23,7 @@ Then open <http://localhost:8000>.
 | `index.html`, `home.css`, `home.js` | The home page |
 | `assets/` | Shared colors, cards, buttons, font and moving background. `page.css` is the layout of the inner pages |
 | `games/showdown/` | Trust Me Bro Backtests |
-| `rebalance/` | Rebalance Rumble |
+| `rebalance/` | Rebalance Rumble, with free play and the Exception Desk bonus level |
 | `tax-dashboard/` | Tax Lot Dashboard |
 | `how-it-works/` | How the sausage is made. Update it when a tool's numbers or rules change |
 

@@ -27,7 +27,7 @@
 <header class="band top">
   <nav class="topbar"><a href="../">&lt; All DumbFi toys</a></nav>
   <h1>Tax Lot Dashboard</h1>
-  <p>Shares you buy at one time are a tax lot. When you sell, you're taxed on the profit.</p>
+  <p>You need cash. Which bag costs you the least tax to sell?</p>
 </header>
 
 <main class="band">
@@ -39,36 +39,37 @@
   <div class="stage">
     <section class="panel" aria-labelledby="graph-title">
       <h2 id="graph-title">2. Pick a month</h2>
-      <p class="hint">Each brick is about $100. Tap a month to update the receipt.</p>
+      <p class="hint">Each brick is about $100.</p>
       <div id="graph" class="graph"></div>
       <ul class="key">
         <li><i id="key-paid" class="brick"></i>What you paid</li>
         <li><i class="brick gained"></i>Profit</li>
         <li><i class="brick lost"></i>Loss</li>
-        <li><i class="dash"></i>Price on the receipt</li>
       </ul>
     </section>
 
-    <aside class="receipt" aria-labelledby="receipt-title">
-      <h2 id="receipt-title"></h2>
+    <aside class="receipt" id="receipt" aria-labelledby="receipt-title">
+      <h2 id="receipt-title" aria-live="polite"></h2>
       <p id="when"></p>
       <dl id="lines"></dl>
       <p class="total"><span id="total-label"></span> <strong id="total"></strong></p>
       <p id="quip"></p>
-      <p id="age" class="age"></p>
     </aside>
   </div>
 
   <section class="panel" aria-labelledby="learn-title">
-    <h2 id="learn-title">How it works</h2>
-    <div class="facts">
-      <div><h3>Price matters</h3><p>The older Apple bag cost less, so there's more profit to tax.</p></div>
-      <div><h3>No sale, no tax</h3><p>You don't owe tax on the profit until you sell.</p></div>
-      <div><h3>Losses help</h3><p>A loss on one bag can cancel profit from another.</p></div>
-      <div><h3>Time helps</h3><p>Hold a bag for more than a year and the tax rate is usually lower.</p></div>
-    </div>
+    <h2 id="learn-title">Why the tax changes</h2>
+    <ul class="reasons">
+      <li>Each bag is a <b>tax lot</b>: shares you bought at one time.</li>
+      <li>The less you paid, the more profit there is to tax.</li>
+      <li>A loss can cancel profit from another bag.</li>
+      <li>Hold for more than a year and the rate drops from 35% to 15%.</li>
+    </ul>
+    <p>Next: <a href="../rebalance/">Rebalance Rumble</a></p>
   </section>
 </main>
+
+<a id="peek" class="peek" href="#receipt"></a>
 
 <footer class="band">
   <p>This is not financial advice.</p>

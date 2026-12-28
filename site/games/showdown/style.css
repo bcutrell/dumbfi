@@ -304,6 +304,9 @@ main {
 .verdict .sprite { width: 120px; height: 120px; border-radius: 10px; flex: none; }
 .verdict h2 { font-size: 60px; }
 .verdict p { margin-top: 10px; }
+.learned { padding: 12px 16px; border-left: 10px solid var(--gold); border-radius: 8px; background: var(--face); color: var(--ink); }
+.learned b { display: block; font-weight: 400; color: #6b5f48; }
+.lessons a { color: var(--gold); }
 .finals { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
 .lessons { display: grid; gap: 8px; }
 .lessons h3 { color: var(--gold); }
@@ -325,10 +328,8 @@ dialog {
 }
 dialog::backdrop { background: rgb(0 0 0 / 0.6); }
 dialog h2 { font-size: 30px; margin-bottom: 12px; }
-dialog p, dialog li { margin-bottom: 10px; }
-dialog ul { padding-left: 22px; margin: 0; }
-
-dialog li a { color: var(--gold); }
+dialog p { margin-bottom: 10px; }
+dialog a { color: var(--gold); }
 
 /* The headline sources page. */
 .sources { max-width: 900px; gap: 18px; }
@@ -354,8 +355,12 @@ dialog li a { color: var(--gold); }
 @media (max-width: 900px) {
   .game { grid-template-columns: minmax(0, 1fr); }
   .side { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); padding: 10px; gap: 8px; }
-  .versus .sprite { width: 48px; height: 48px; }
-  .lead { grid-column: 1 / -1; }
+  .versus { display: none; } /* the scores name the opponent */
+  .month { grid-column: 1 / -1; display: flex; align-items: center; gap: 10px; padding: 6px 12px; }
+  .month b { font-size: 20px; }
+  .month .pips { flex: 1; margin: 0; }
+  .lead { grid-column: 1 / -1; padding: 4px; }
+  .score { padding-block: 5px; }
   .score b { font-size: 20px; }
   .mix { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .asset { padding: 8px 6px; }
@@ -364,6 +369,7 @@ dialog li a { color: var(--gold); }
   .hand { flex-wrap: wrap; }
   .hand .card { flex: 1 1 44%; width: auto; }
   .double, .onward { width: 100%; min-height: 76px; }
+  .onward { position: sticky; bottom: 10px; z-index: 3; } /* in reach without scrolling past the cards */
   .double b { display: inline; font-size: 20px; }
   .title h1 { font-size: 60px; }
   .fan .sprite { width: 56px; height: 56px; }
@@ -378,6 +384,9 @@ dialog li a { color: var(--gold); }
   .fan .sprite { width: 48px; height: 48px; }
   .asset .sprite { display: none; }
   .asset { grid-template-columns: minmax(0, 1fr); }
+}
+@media (hover: none) {
+  .hand .card .key { display: none; } /* no keyboard, no shortcuts */
 }
 /* Short or narrow screens: keep the cards right under the headline. */
 @media (max-width: 900px), (max-height: 800px) {
