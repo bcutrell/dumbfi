@@ -56,8 +56,8 @@ const Exceptions = (() => {
         facts: [["Share of portfolio", percent(weight)], ["Allowed range", RANGE], ["Tax if sold", money(tax)]],
         found: `The range tops out at ${HIGH}%. This is at ${percent(weight)}.`,
         why: right === "hold"
-          ? `${percent(weight)} is inside the range. Selling would cost ${money(tax)} in tax to fix nothing.`
-          : `${percent(weight)} is over the ${HIGH}% limit, so it's time to trim it.`,
+          ? `It's in range, so selling would waste ${money(tax)} on tax.`
+          : `${percent(weight)} is over the ${HIGH}% limit.`,
         rule: "Only trade when something is outside its range.",
       };
     },
@@ -74,10 +74,10 @@ const Exceptions = (() => {
       const saved = retirement ? 0 : taxOn(gain, days) - taxOn(gain, YEAR + 1);
       const right = saved > 0 ? "hold" : "trade";
       const reasons = {
-        soon: `In ${plural(wait, "day")} the tax rate drops from 35% to 15%. Waiting saves ${money(saved)}.`,
-        past: `It's been more than a year, so the lower 15% rate already applies. Nothing to wait for.`,
-        loss: `It's down, so there's no gain to tax. Waiting for a lower rate gets you nothing.`,
-        retirement: `Sales inside a retirement account aren't taxed, so there's no lower rate to wait for.`,
+        soon: `The rate drops from 35% to 15% in ${plural(wait, "day")}. Waiting saves ${money(saved)}.`,
+        past: `It's been more than a year, so the 15% rate already applies.`,
+        loss: `It's down, so there's no gain to tax.`,
+        retirement: `Sales in a retirement account aren't taxed.`,
       };
       return {
         stock, right, waste: saved, data: { days, gain, retirement },
@@ -88,7 +88,7 @@ const Exceptions = (() => {
           ["Bought", `${days} days ago`],
           [gain < 0 ? "Loss if sold" : "Profit if sold", money(Math.abs(gain))],
         ],
-        found: retirement ? "It's a retirement account. The raccoon isn't allowed in."
+        found: retirement ? "The raccoon isn't allowed in retirement accounts."
           : gain < 0 ? "There's no profit here, so there's no tax on it."
             : wait > 0 ? `The lower tax rate starts in ${plural(wait, "day")}.` : "The lower tax rate already applies.",
         why: reasons[story],
@@ -115,8 +115,8 @@ const Exceptions = (() => {
         ],
         found: `After the deposit it would be ${percent(after)} of the portfolio.`,
         why: right === "hold"
-          ? `The new money takes it down to ${percent(after)}, back in range, with no sale and no tax.`
-          : `The new money only takes it down to ${percent(after)}. It's still over, so you have to sell some.`,
+          ? `The deposit brings it down to ${percent(after)}. No sale, no tax.`
+          : `The deposit only brings it down to ${percent(after)}. That's still over.`,
         rule: "New money can rebalance a portfolio without selling anything.",
       };
     },
@@ -137,11 +137,11 @@ const Exceptions = (() => {
           ["Taxed profit this year", retirement ? "None" : `${money(profit)}, at 15%`],
           ["Other accounts", "None"],
         ],
-        found: retirement ? "Retirement account. No tax on sales, so nothing for a loss to cancel."
+        found: retirement ? "Retirement account. No tax on sales."
           : `There's ${money(profit)} of taxed profit for this loss to cancel.`,
         why: right === "trade"
-          ? `The ${money(loss)} loss cancels ${money(loss)} of profit, which saves ${money(saved)} in tax.`
-          : "Sales in a retirement account aren't taxed, so the loss has nothing to cancel.",
+          ? `The loss cancels ${money(loss)} of profit and saves ${money(saved)} in tax.`
+          : "This account isn't taxed, so the loss has nothing to cancel.",
         rule: "Losses can cut your tax bill, but not inside a retirement account.",
       };
     },
@@ -164,8 +164,8 @@ const Exceptions = (() => {
         ],
         found: gain > 0 ? "The shelter can sell donated shares and pay no tax." : "The shares are down. Only the owner can use that loss.",
         why: right === "hold"
-          ? `Don't sell. Give the shares themselves, and nobody pays the ${money(tax)} tax.`
-          : `Sell first. That way the owner keeps the ${money(-gain)} loss to use on their taxes, and the shelter still gets ${money(amount)}.`,
+          ? `Give the shares themselves, and nobody pays the ${money(tax)} tax.`
+          : `Sell first. The owner gets to use the ${money(-gain)} loss, and the shelter still gets ${money(amount)}.`,
         rule: "Donate winners as shares. Sell losers first and donate the cash.",
       };
     },
@@ -185,11 +185,11 @@ const Exceptions = (() => {
           ["Share of portfolio", `${percent(seen)}, says the machine. Allowed: ${RANGE}`],
           ["Why it fell", null],
         ],
-        found: isSplit ? "It's a 2-for-1 stock split. Everyone now has twice as many shares at half the price."
+        found: isSplit ? "It's a 2-for-1 stock split."
           : `It's a real drop. ${news}`,
         why: right === "hold"
-          ? `Twice the shares at half the price is the same money. It's still ${percent(weight)}, right on target.`
-          : `The drop is real, so it's only ${percent(weight)} of the portfolio. Buying some gets it back in range.`,
+          ? `Twice the shares at half the price is the same money.`
+          : `It's now only ${percent(weight)} of the portfolio, so buy some.`,
         rule: "A stock split changes the price but not what you own.",
       };
     },
@@ -207,9 +207,9 @@ const Exceptions = (() => {
           ["Arrived", `Yesterday, ${money(amount)}`],
           ["What it's for", null],
         ],
-        found: needed ? `It's for ${spend}.` : "It's a birthday present from Grandma. No plans for it.",
-        why: needed ? "It's spent in a few days. If the market dips first, there goes the money."
-          : "Nobody needs it soon, and idle cash misses out on any growth. Put it to work.",
+        found: needed ? `It's for ${spend}.` : "It's a birthday present from Grandma.",
+        why: needed ? "The market could dip before Friday."
+          : "Nobody needs it soon, and idle cash can miss out on growth.",
         rule: "Money you need soon stays in cash. The rest gets invested.",
       };
     },
@@ -229,8 +229,8 @@ const Exceptions = (() => {
         ],
         found: `Their other account bought just as many sock shares ${days} days ago.`,
         why: right === "hold"
-          ? `That's a wash sale. They bought the same thing ${days} days ago, so the loss wouldn't count now. Try again in ${plural(WASH_DAYS + 1 - days, "day")}.`
-          : `${days} days is past the 30-day limit, so the loss counts. It saves ${money(loss * RATES.longTerm)} in tax.`,
+          ? `${days} days is inside the 30-day limit, so it's a wash sale.`
+          : `${days} days is past the 30-day limit, so the loss counts.`,
         rule: "A loss doesn't count now if you buy the same thing within 30 days, even in another account.",
       };
     },

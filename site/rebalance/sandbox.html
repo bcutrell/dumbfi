@@ -27,7 +27,7 @@
 <header class="band top">
   <nav class="topbar"><a href="./">&lt; Back to the clients</a></nav>
   <h1>Free play</h1>
-  <p>Rebalance your own pretend portfolio and see what the tax raccoon takes.</p>
+  <p>Rebalance and see what the tax raccoon takes.</p>
 </header>
 
 <main class="band">
@@ -48,19 +48,19 @@
       <p class="total"><span id="total-label"></span> <strong id="total"></strong></p>
       <p id="stamp" class="stamp" hidden>Settled</p>
       <button id="go" class="btn btn-red go" type="button">Rebalance!</button>
-      <p class="tab">Total tab so far: <b id="tab"></b></p>
+      <p class="tab">Total so far: <b id="tab"></b></p>
     </aside>
   </div>
 
   <section class="panel" aria-labelledby="order-title">
-    <h2 id="order-title">2. Choose which shares to sell first</h2>
-    <p class="hint">Which shares you sell changes the bill.</p>
+    <h2 id="order-title">2. Pick which shares to sell first</h2>
+    <p class="hint">The priciest shares aren't always the cheapest to sell.</p>
     <div id="selectors" class="selectors" role="group" aria-labelledby="order-title"></div>
   </section>
 
   <section class="panel" aria-labelledby="mess-title">
     <h2 id="mess-title">3. Mess with time and markets</h2>
-    <p class="hint">After more than a year, the tax rate drops from 35% to 15%.</p>
+    <p class="hint">After a year, the tax rate drops from 35% to 15%.</p>
     <div class="tools">
       <button id="wait" class="choice" type="button">Nap for 1 month</button>
       <span id="date" class="date"></span>
@@ -73,23 +73,13 @@
 
   <section class="panel" aria-labelledby="lots-title">
     <h2 id="lots-title">Your tax lots</h2>
-    <p class="hint">Each lot is shares bought at one time. Red stripes are what you'd sell.</p>
+    <p class="hint">Red stripes are what you'd sell.</p>
     <div id="lots" class="lots"></div>
   </section>
 
   <section id="challenge" class="panel challenge" aria-labelledby="challenge-title">
     <h2 id="challenge-title">Raccoon dare</h2>
     <p id="dare"></p>
-  </section>
-
-  <section class="panel" aria-labelledby="learn-title">
-    <h2 id="learn-title">How the tax works</h2>
-    <div class="facts">
-      <div><h3>Only profit is taxed</h3><p>Sell $1,000 of stock that cost you $900 and you're taxed on $100.</p></div>
-      <div><h3>Waiting lowers the rate</h3><p>Hold for more than a year. Exactly one year doesn't count.</p></div>
-      <div><h3>Priciest first isn't always best</h3><p>An older, cheaper lot can cost less tax.</p></div>
-      <div><h3>Losses cancel gains</h3><p>Sell a loser with a winner and you're taxed on the difference.</p></div>
-    </div>
   </section>
 </main>
 

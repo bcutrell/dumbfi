@@ -20,10 +20,10 @@ const Raccoon = (() => {
       RAISE_CASH: item ? `This raises cash for the ${item}.` : "Cash was below its minimum, so this tops it up.",
       FUND_BUY: `This pays for ${short.join(" and ")}, which was below its minimum.`,
       USE_LOSS: "You didn't need the cash, but the loss cancels gains elsewhere.",
-      CLOSER: `It was already inside its limits. This just moves it closer to its ${target}% target.`,
+      CLOSER: `It was fine already. This moves it closer to its ${target}% target.`,
       SPARE_CASH: "There was too much cash, and this pile was below its target.",
-      SPARE_CASH_AWAY: "There was too much cash, so some went here, even though this pile didn't need it.",
-      NO_REASON: "I can't see a reason for this one. It was fine before.",
+      SPARE_CASH_AWAY: "There was too much cash, but this pile didn't need it.",
+      NO_REASON: "No reason for this one. It was fine before.",
       HOLD: "Inside its limits, so there's no need to trade.",
       STILL_OUT: `Still outside its limits at ${percent(row.weight)}.`,
       LOCKED: "Locked until next year. I tried the window.",
@@ -45,10 +45,10 @@ const Raccoon = (() => {
     if (fullGain === 0) return `${start}: no gain, no tax.`;
     if (washed > 0) {
       const some = washed < shares ? `${money(disallowed)} of that doesn't` : "that doesn't";
-      return `${start}: down ${money(-fullGain)}, but ${some} count now. You bought more in the last 30 days, so it's a wash sale.`;
+      return `${start}: down ${money(-fullGain)}, but ${some} count now. You bought more within 30 days. That's a wash sale.`;
     }
     const gains = result.rows.some((r) => r.pieces.some((p) => p.gain > 0));
-    return `${start}: down ${money(-fullGain)}. ${gains ? "That cancels gains elsewhere." : "There are no gains to cancel, so it's saved for later."} Buy it back within 30 days and it's a wash sale.`;
+    return `${start}: down ${money(-fullGain)}. ${gains ? "That cancels gains elsewhere." : "There are no gains to cancel, so it's saved for later."}`;
   }
 
   // [{ ticker, action: "Sell $5,000", code, why, lots: [text] }], trades first.

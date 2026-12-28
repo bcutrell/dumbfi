@@ -88,7 +88,7 @@ function titleScreen() {
       el('h1', { 'aria-label': 'Trust Me Bro Backtests' }, words),
       el('div', { cls: 'fan' }, Object.keys(LEGENDS).map((id, i) =>
         el('div', { cls: 'mini', style: { '--i': i } }, sprite(id)))),
-      el('p', {}, 'You start with $1,000,000 in a real year. Play one card a month and finish with more money than your opponent.'),
+      el('p', {}, 'Play one card a month and finish the year richer than a famous investor.'),
       button,
       total > 0 && el('p', { cls: 'muted' }, `Trophies: ${total}`),
       el('p', { cls: 'muted' }, 'This is not financial advice.')),
@@ -108,7 +108,7 @@ function pickScreen({ step, title, hint, cards, back, small = false }) {
     el('section', { cls: 'pick' },
       el('div', { cls: 'steps' }, `Step ${step} of 3`),
       el('h2', { tabindex: -1 }, title),
-      el('p', {}, hint),
+      hint && el('p', {}, hint),
       el('div', { cls: small ? 'cards small' : 'cards' }, cards),
       el('button', { cls: 'btn dark small', onclick: back }, 'Back')),
     shortcuts,
@@ -121,7 +121,6 @@ function legendScreen() {
   pickScreen({
     step: 1,
     title: 'Pick your opponent',
-    hint: 'Each one invests differently.',
     back: titleScreen,
     cards: Object.entries(LEGENDS).map(([id, legend]) =>
       el('button', {
@@ -144,7 +143,7 @@ function strategyScreen() {
   pickScreen({
     step: 2,
     title: 'Pick your starting strategy',
-    hint: 'This is what you own on day one. You can change it every month.',
+    hint: 'You can change it every month.',
     back: legendScreen,
     cards: Object.entries(STRATEGIES).map(([id, strategy]) =>
       el('button', {
@@ -168,7 +167,6 @@ function yearScreen() {
     step: 3,
     small: true,
     title: 'Pick your year',
-    hint: 'You get one headline a month.',
     back: strategyScreen,
     cards: Object.entries(YEARS).map(([year, info]) => {
       const locked = isLocked(legendId, year);
@@ -206,7 +204,7 @@ const lines = (game, withLazy = false) => {
       color: 'var(--legend)',
       values: game.legend.slice(0, played),
     },
-    withLazy && { name: 'Your start, untouched', label: 'No trades', color: '#b9c9c9', values: game.lazy.values, dashed: true },
+    withLazy && { name: 'No trades', label: 'No trades', color: '#b9c9c9', values: game.lazy.values, dashed: true },
   ].filter(Boolean);
 };
 
@@ -284,12 +282,12 @@ function newsBox(game, ...content) {
   return el('div', { cls: 'news' }, steady(newsText(...content), [
     ...YEARS[game.year].headlines.map(({ text, sub }, i) => ghost(headlineKicker(game.year, i), text, sub)),
     ghost(
-      `End of ${longest(LONG_MONTHS)} · You played ${longest(MOVE_NAMES)} ×2`,
+      `You played ${longest(MOVE_NAMES)} ×2`,
       `You ${percent(-0.1)} · ${surname(game.legendId)} ${percent(-0.1)}`,
-      `▼ Month lost. That card made you ${money(100_000)} compared with doing nothing.`),
+      `▼ Month lost. Your card added ${money(100_000)}.`),
   ]));
 }
-const headlineKicker = (year, month) => `The Daily Dumb · Start of ${LONG_MONTHS[month]} ${year}`;
+const headlineKicker = (year, month) => `The Daily Dumb · ${MONTHS[month]} ${year}`;
 
 const MOVE_NAMES = Object.values(MOVES).map((move) => move.name);
 
@@ -362,7 +360,7 @@ function turnScreen(game) {
 }
 
 const played = (turn) => `${MOVES[turn.moveId].name}${turn.doubled ? ' ×2' : ''}`;
-const madeOrCost = (turn) => (turn.edge > 0 ? 'made' : 'cost');
+const addedOrCost = (turn) => (turn.edge > 0 ? 'added' : 'cost'); // compared with doing nothing
 /** The return of month `i` (0 to 11), from a list of month-end values. */
 const monthReturn = (values, i) => values[i + 1] / values[i] - 1;
 
@@ -391,11 +389,11 @@ function resultScreen(game) {
       sidebar(game, true),
       el('div', { cls: 'table' },
         newsBox(game,
-          `End of ${LONG_MONTHS[turn.month]} · You played ${played(turn)}`,
+          `You played ${played(turn)}`,
           el('h2', {}, heading),
           [
             month !== 'tied' && el('span', { cls: month === 'won' ? 'good' : 'bad' }, month === 'won' ? '▲ Month won. ' : '▼ Month lost. '),
-            traded && `That card ${madeOrCost(turn)} you ${money(Math.abs(turn.edge))} compared with doing nothing.`,
+            traded && `Your card ${addedOrCost(turn)} ${money(Math.abs(turn.edge))}.`,
           ].filter(Boolean)),
         chartBox(game),
         mixPanel(turn.mix, turn).node,
@@ -435,7 +433,7 @@ function endScreen(game) {
   sound[ending.sound]();
 
   const card = (turn, label) => turn && el('p', {},
-    `${label}: ${played(turn)} in ${LONG_MONTHS[turn.month]}, which ${madeOrCost(turn)} ${money(Math.abs(turn.edge))} that month.`);
+    `${label}: ${played(turn)} in ${LONG_MONTHS[turn.month]} ${addedOrCost(turn)} ${money(Math.abs(turn.edge))}.`);
   const final = (name, value, color) => scoreBox(name, percent(value), money(START_CASH * (1 + value)), color);
 
   const recap = [
@@ -465,21 +463,21 @@ function endScreen(game) {
       el('div', { cls: 'finals' },
         final('You', result.you, 'var(--you)'),
         final(legend.name, result.legend, 'var(--legend)'),
-        final('Your start, untouched', result.lazy, '#b9c9c9')),
+        final('No trades', result.lazy, '#b9c9c9')),
       chartBox(game, true),
       el('div', { cls: 'panel lessons' },
-        el('h3', {}, 'How your trades did'),
+        el('h3', {}, 'Your trades'),
         el('p', {}, tradesText(result)),
         card(result.best, 'Best card'),
         card(result.worst, 'Worst card'),
-        el('p', { cls: 'muted' }, `You paid ${money(game.fees)} in fees and no taxes. `,
-          el('a', { href: '../../rebalance/' }, 'Rebalance Rumble'), ' has the taxes.')),
+        el('p', { cls: 'muted' }, `Fees: ${money(game.fees)}. For taxes, play `,
+          el('a', { href: '../../rebalance/' }, 'Rebalance Rumble'), '.')),
       el('div', { cls: 'row' },
         el('button', { cls: 'btn', onclick: () => { sound.click(); startGame(); } }, 'Rematch'),
         el('button', { cls: 'btn blue', onclick: () => { sound.click(); felt('green'); yearScreen(); } }, 'New year'),
         el('button', { cls: 'btn blue', onclick: () => { sound.click(); legendScreen(); } }, 'New opponent'),
         copy),
-      el('details', {}, el('summary', {}, 'Month by month'),
+      el('details', {}, el('summary', {}, 'Every month'),
         el('div', { cls: 'scroll' }, el('table', {},
           el('thead', {}, el('tr', {}, ['Month', 'Card', 'You', surname(game.legendId), 'Card effect'].map((t) => el('th', { scope: 'col' }, t)))),
           el('tbody', {}, game.log.map((turn, i) => el('tr', {},
@@ -496,18 +494,11 @@ function setupAbout() {
   const about = document.getElementById('about');
   about.append(
     el('h2', {}, 'Are these numbers real?'),
-    el('p', {}, 'Yes. Every month uses real market history, with a few shortcuts.'),
-    el('ul', {},
-      el('li', {}, 'Stocks and bonds are real Vanguard index and Treasury funds, with dividends.'),
-      el('li', {}, 'Tech is the Nasdaq Composite, without its (small) dividends.'),
-      el('li', {}, 'Gold and oil use market prices. Real oil funds often did worse.'),
-      el('li', {}, 'Cash earns the 3-month Treasury bill rate.'),
-      ...Object.values(LEGENDS).map((l) => el('li', {}, `${l.name}: ${l.how}`)),
-      el('li', {}, "The medium-term Treasury fund didn't exist in 1987, so Dalio uses long-term Treasuries instead."),
-      el('li', {}, 'Headlines are about real events, in our own words. Each one was public by the first few days of its month. ',
-        el('a', { href: 'headlines.html' }, 'See the sources')),
-    ),
-    el('p', {}, "You pay a 0.1% fee on each trade and no taxes. The people pictured have nothing to do with this game."),
+    el('p', {}, 'Yes. Every month uses real market returns, with a few shortcuts.'),
+    el('p', {},
+      el('a', { href: '../../how-it-works/#filler-title' }, 'See the shortcuts'), ' or ',
+      el('a', { href: 'headlines.html' }, 'the headline sources'), '.'),
+    el('p', {}, 'The people pictured have nothing to do with this game.'),
     el('form', { method: 'dialog' }, el('button', { cls: 'btn small' }, 'Got it')));
   document.getElementById('numbers').addEventListener('click', () => about.showModal());
 }

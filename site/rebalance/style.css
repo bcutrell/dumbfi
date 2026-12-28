@@ -139,14 +139,13 @@ dd { white-space: nowrap; }
 .notes p { margin: 4px 0; }
 
 @media (max-width: 600px) {
-  .top p { display: none; } /* the client's story says it */
   .clients { gap: 6px; margin-bottom: 18px; }
   .client { padding: 6px 2px; gap: 4px; border-width: 3px; }
   .client > .sprite { width: 36px; }
   .client .stars { gap: 1px; }
   .client .stars span { width: 11px; }
   .brief { grid-template-columns: minmax(0, 1fr); margin-bottom: 18px; }
-  .portrait { display: none; } /* the picked client is right above */
+  .brief .portrait { display: none; } /* the picked client is right above */
   .pile-row { grid-template-columns: minmax(0, 1fr); padding: 14px; }
   .pile-row > .sprite, .from { display: none; } /* the gauge still marks where it started */
   .hand { gap: 10px; }

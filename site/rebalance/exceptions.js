@@ -45,7 +45,7 @@
     $("plan").textContent = t.plan;
     render($("facts"), t.facts.map(([label, value]) =>
       `<div class="${value === null ? "gap" : ""}"><dt>${label}</dt><dd>${value ?? (open ? "See below" : "Nobody checked")}</dd></div>`).join(""));
-    $("found").textContent = !open ? "" : t.gap ? t.found : `It was all in the file. ${t.found}`;
+    $("found").textContent = open ? t.found : "";
     $("choices").hidden = answered();
     $("help").hidden = answered() || index > 0;
     $("investigate").disabled = open || calls === 0;
@@ -80,7 +80,7 @@
   function drawEnd({ correct, stars }) {
     render($("stars"), [1, 2, 3].map((i) => `<span class="${i <= stars ? "" : "off"}">${sprite(SPRITES.STAR)}</span>`).join(""));
     const missed = tickets.filter((_, i) => !isRight(i));
-    $("summary").textContent = `${correct} of ${tickets.length} good calls. ${missed.length ? "Here's what to remember for next time." : "The machine would like your autograph."}`;
+    $("summary").textContent = `${correct} of ${tickets.length} good calls. ${missed.length ? "Remember these:" : "The machine would like your autograph."}`;
     render($("review"), missed.map((t) => `<li>${sprite(CLIENTS[t.sprite])}<div><h3>${t.client}</h3><p>${t.rule}</p></div></li>`).join(""));
   }
 

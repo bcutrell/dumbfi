@@ -83,7 +83,7 @@
       aria-label="${lot.shares} shares held ${age(lot.age)}, bought at ${money(lot.costBasis)}. ${result}${gain < 0 ? "" : `, taxed at ${rate}`}. ${selling}.">
       <b class="pixel">${gain < 0 ? "Loss" : rate}</b>
       <span>${result}</span>
-      <small>${age(lot.age)} old</small>
+      <small>${age(lot.age)}</small>
       <small>Paid ${money(lot.costBasis)}</small>
       <span class="pips">${[1, 2, 3, 4].map((i) => `<i class="${i <= quarters ? "on" : ""}"></i>`).join("")}</span>
       <small>${selling}</small>
@@ -96,7 +96,7 @@
     const { name } = COMPANIES[ticker];
     const steps = moves.buys[ticker] ?? 0;
     const buy = holding.locked
-      ? `<p class="lock">Locked until next year. No buying, no selling.</p>`
+      ? `<p class="lock">Locked until next year.</p>`
       : `<div class="stepper" role="group" aria-label="Buy ${name}">
           <button type="button" id="less-${ticker}" class="choice" aria-label="Buy $1,000 less" ${steps ? "" : "disabled"}>-</button>
           <span>Buy ${money(steps * Desk.BUY_STEP)}</span>
@@ -105,7 +105,7 @@
     return `<article class="panel pile-row">
       ${sprite(SPRITES[ticker])}
       <div>${heading(name, row)}
-        <div class="price"><p>${money(holding.price)} a share today</p>
+        <div class="price"><p>${money(holding.price)} a share</p>
           ${warning?.ticker === ticker ? `<p class="message">${warning.text}</p>` : ""}</div>
         <div class="hand">${holding.lots.map((lot) => lotCard(holding, lot)).join("")}${buy}</div>
       </div>
@@ -145,30 +145,26 @@
     $("total").textContent = money(bill.tax);
     $("playing").hidden = Boolean(sent);
     $("result").hidden = !sent;
-    $("rules").textContent = result.ok ? "Every pile is inside its limits." : `${fine} of ${all.length} piles inside their limits.`;
+    $("rules").textContent = result.ok ? "Every pile is in range." : `${fine} of ${all.length} piles in range.`;
     $("send").disabled = !result.ok;
     $("peek").textContent = `Tax ${money(bill.tax)}. ${result.ok && !sent ? "Ready to send." : `${fine} of ${all.length} piles OK.`}`;
     if (!sent) return;
     render($("stars"), sent === "player" ? starRow(earned) : "");
     $("verdict").textContent = sent === "raccoon"
-      ? `The lowest possible bill here is ${money(par)}.`
-      : earned === 3 ? `${money(bill.tax)} is the lowest bill possible.`
-        : `You fixed it, but the bill could have been ${money(par)}.`;
+      ? `The lowest bill is ${money(par)}.`
+      : earned === 3 ? `${money(bill.tax)} is the lowest bill.`
+        : `It could have been ${money(par)}.`;
     $("lesson").textContent = g.level.lesson;
     $("next").textContent = index + 1 < LEVELS.length ? "Next client" : "Back to Gary";
     $("answer").hidden = sent === "raccoon" || earned === 3;
   }
 
-  function noteTitle({ action, code, ticker }) {
-    const { name } = COMPANIES[ticker];
-    if (action !== "No trade") return `${action} of ${name}`;
-    return code === "STILL_OUT" ? `Fix ${name}` : `Leave ${name} alone`;
-  }
-
   function drawNotes(g, result) {
-    render($("notes"), Raccoon.notes(g, result).map((n) => `<li>
+    const trades = Raccoon.notes(g, result).filter((n) => n.action !== "No trade");
+    $("notes-panel").hidden = !trades.length;
+    render($("notes"), trades.map((n) => `<li>
       ${sprite(SPRITES[n.ticker])}
-      <div><h3>${noteTitle(n)}</h3>
+      <div><h3>${n.action} of ${COMPANIES[n.ticker].name}</h3>
       <p>${n.why}</p>${n.lots.map((text) => `<p class="hint">${text}</p>`).join("")}</div></li>`).join(""));
   }
 
@@ -180,6 +176,7 @@
     render($("portrait"), sprite(CLIENTS[level.id]));
     $("client-title").textContent = `${level.client}: ${level.title}`;
     $("story").textContent = level.story;
+    $("how").hidden = index > 0;
     // The piles that need fixing come first and locked ones last. This goes by
     // where they started, so no pile moves while you play.
     const piles = [
@@ -223,7 +220,7 @@
   function sell(lotId, ticker) {
     dropAnswer();
     if (Desk.blocked(game(), moves, ticker, "sell")) {
-      warn(ticker, `Take your ${COMPANIES[ticker].name} buy back to $0 before selling.`);
+      warn(ticker, "Undo your buy before selling.");
       return;
     }
     const quarters = ((moves.sells[lotId] ?? 0) + 1) % (Desk.QUARTERS + 1);
@@ -235,7 +232,7 @@
   function buy(ticker, step) {
     dropAnswer();
     if (Desk.blocked(game(), moves, ticker, "buy")) {
-      warn(ticker, `You're already selling ${COMPANIES[ticker].name}. Put those cards back before buying.`);
+      warn(ticker, "Undo your sale before buying.");
       return;
     }
     const steps = Math.max(0, (moves.buys[ticker] ?? 0) + step);

@@ -58,10 +58,10 @@
   }
 
   function quip(s) {
-    if (s.profit < 0) return "No profit, so no tax. The loss can cancel profit from another bag.";
+    if (s.profit < 0) return "No profit, so no tax.";
     if (s.profit === 0) return "No profit, so no tax.";
-    if (!s.daysToLongTerm) return "Held for more than a year, so it gets the lower rate.";
-    return `Wait ${s.daysToLongTerm} more days for the 15% rate, and the same profit costs ${dollars(s.taxIfLongTerm)}.`;
+    if (!s.daysToLongTerm) return "Held for more than a year.";
+    return `Wait ${s.daysToLongTerm} more days and the tax on this profit is ${dollars(s.taxIfLongTerm)}.`;
   }
 
   function drawReceipt() {
@@ -74,7 +74,7 @@
     $("total-label").textContent = s?.tax ? `Tax at ${s.rate * 100}%` : "Tax";
     $("total").textContent = s ? dollars(s.tax) : "--";
     $("peek").textContent = s ? `${lot.name}, ${day(DATES[month], { month: "short" })}: ${dollars(s.tax)} tax` : `${lot.name}: not bought yet`;
-    $("quip").textContent = s ? quip(s) : `You haven't bought this yet. You buy it on ${day(lot.bought, { month: "long", day: "numeric" })}.`;
+    $("quip").textContent = s ? quip(s) : `You buy this on ${day(lot.bought, { month: "long", day: "numeric" })}.`;
   }
 
   function showPicks() {

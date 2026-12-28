@@ -328,10 +328,8 @@ dialog {
 }
 dialog::backdrop { background: rgb(0 0 0 / 0.6); }
 dialog h2 { font-size: 30px; margin-bottom: 12px; }
-dialog p, dialog li { margin-bottom: 10px; }
-dialog ul { padding-left: 22px; margin: 0; }
-
-dialog li a { color: var(--gold); }
+dialog p { margin-bottom: 10px; }
+dialog a { color: var(--gold); }
 
 /* The headline sources page. */
 .sources { max-width: 900px; gap: 18px; }

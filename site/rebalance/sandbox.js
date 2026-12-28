@@ -18,9 +18,9 @@
   ];
 
   const SELECTORS = [
-    { id: "fifo", select: T.fifo, label: "Oldest first", note: "Also called FIFO" },
-    { id: "lifo", select: T.lifo, label: "Newest first", note: "Also called LIFO" },
-    { id: "highest", select: T.highestCostFirst, label: "Priciest first", note: "Highest cost goes first" },
+    { id: "fifo", select: T.fifo, label: "Oldest first", note: "FIFO" },
+    { id: "lifo", select: T.lifo, label: "Newest first", note: "LIFO" },
+    { id: "highest", select: T.highestCostFirst, label: "Priciest first", note: "Highest cost" },
   ];
 
   const START_TARGETS = { MOON: 25, DUCK: 30, SOCK: 25, NAPS: 20, CASH: 0 };
@@ -129,8 +129,8 @@
     }
     const off = T.sum(Object.values(T.drift(holdings(), p)).map(Math.abs)) / 2;
     $("wonk").textContent = trades.length
-      ? `Wonkiness: ${Math.round(off * 100)}% of your money is in the wrong place.`
-      : "Wonkiness: none. Everything is where you want it.";
+      ? `${Math.round(off * 100)}% of your money is in the wrong place.`
+      : "Everything is where you want it.";
   }
 
   // Losses cancel gains across the whole rebalance before any tax is due.
@@ -208,7 +208,7 @@
     $("challenge").classList.toggle("won", state.won);
     $("dare").textContent = state.won
       ? "You did it! The raccoon says you cheated."
-      : `Start over, keep the starting targets and Calm Tuesday, and get your first rebalance under ${money(DARE)} in tax. Hint: take a nap.`;
+      : `Start over and rebalance for under ${money(DARE)} in tax, without touching the targets or the news. Hint: take a nap.`;
   }
 
   // --- Moves ---
@@ -228,7 +228,7 @@
     } else {
       $(`target-${ticker}`).value = value; // put the slider back
     }
-    if (wanted > value) $("message").textContent = "That's all 100%. Lower another target to free some up.";
+    if (wanted > value) $("message").textContent = "That's all 100%. Lower another target first.";
   }
 
   function rebalance() {
