@@ -156,6 +156,20 @@ export function play(market, game, moveId, doubled = false) {
   };
 }
 
+/** The one thing this year taught, picked from what the player did. Words are in content.js. */
+export function lessonId(game) {
+  const { trades, best, worst, you, lazy } = summary(game);
+  if (trades === 0) return 'still';
+  const result = outcome(you - lazy);
+  // Panicking often costs nothing that month: the price is the rebound you sit out later.
+  const panicked = game.log.some((turn) => turn.moveId === 'panic');
+  if (result === 'lost' && panicked && (!worst || worst.moveId === 'panic')) return 'panic';
+  if (game.log.some((turn) => turn.moveId === 'reset')) return 'rebalance';
+  if (result !== 'won') return result;
+  const others = game.log.reduce((sum, turn) => sum + (turn === best ? 0 : turn.edge), 0);
+  return best && best.edge > others ? 'oneCard' : 'won';
+}
+
 export function summary(game) {
   const total = (values) => values.at(-1) / START_CASH - 1;
   const trades = game.log.filter((turn) => turn.moveId !== 'hold');

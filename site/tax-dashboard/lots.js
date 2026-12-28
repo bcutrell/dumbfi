@@ -18,6 +18,9 @@
     { name: "Exxon", stock: "Exxon", shares: 20, price: 123.25, bought: "2024-10-07" },
   ];
 
+  // The same made-up rates as Rebalance Rumble.
+  const RATES = { shortTerm: 0.35, longTerm: 0.15 };
+
   const BRICK = 100; // dollars per brick on the graph
   const utc = (iso) => Date.parse(iso + "T00:00:00Z");
 
@@ -35,13 +38,17 @@
     const worth = Math.round(lot.shares * PRICES[lot.stock][month]);
     const paidBricks = Math.round(paid / BRICK);
     const worthBricks = Math.round(worth / BRICK);
+    const profit = worth - paid;
+    const daysToLongTerm = Math.max(0, (utc(longTermDate(lot.bought)) - utc(date)) / 86400000);
+    const taxAt = (rate) => Math.round(Math.max(0, profit) * rate);
     return {
-      paid, worth,
-      profit: worth - paid,
+      paid, worth, profit, daysToLongTerm,
+      rate: daysToLongTerm ? RATES.shortTerm : RATES.longTerm,
+      tax: taxAt(daysToLongTerm ? RATES.shortTerm : RATES.longTerm),
+      taxIfLongTerm: taxAt(RATES.longTerm),
       kept: Math.min(paidBricks, worthBricks),
       gained: Math.max(worthBricks - paidBricks, 0),
       lost: Math.max(paidBricks - worthBricks, 0),
-      daysToLongTerm: Math.max(0, (utc(longTermDate(lot.bought)) - utc(date)) / 86400000),
     };
   }
 

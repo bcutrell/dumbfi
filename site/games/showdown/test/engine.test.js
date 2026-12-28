@@ -1,11 +1,11 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import { ASSET_IDS, LEGENDS, MOVES, STRATEGIES, YEARS } from '../js/content.js';
+import { ASSET_IDS, LEGENDS, LESSONS, MOVES, STRATEGIES, YEARS } from '../js/content.js';
 import { MARKET } from '../js/data.js';
 import { SOURCES } from '../js/sources.js';
 import {
-  FEE, START_CASH, difficulty, grow, isLocked, isOver, legendPath, newGame, offers, outcome, play, previewMove, summary,
+  FEE, START_CASH, difficulty, grow, isLocked, isOver, legendPath, lessonId, newGame, offers, outcome, play, previewMove, summary,
 } from '../js/engine.js';
 
 const near = (a, b, tolerance = 1e-9) =>
@@ -159,6 +159,30 @@ test('every headline has a source', () => {
     for (const links of SOURCES[year]) {
       assert.ok(links.length > 0);
       for (const url of links) assert.equal(new URL(url).protocol, 'https:');
+    }
+  }
+});
+
+test('the lesson fits what the player did', () => {
+  const year = (pick, options = {}) => {
+    let game = newGame(MARKET, { legendId: 'bogle', strategyId: 'classic', year: 2020, ...options });
+    while (!isOver(game)) game = play(MARKET, game, pick(offers(game)));
+    return game;
+  };
+  assert.equal(lessonId(year(() => 'hold')), 'still');
+  assert.equal(lessonId(year((dealt) => (dealt.includes('panic') ? 'panic' : 'hold'))), 'panic');
+  assert.equal(lessonId(year((dealt) => (dealt.includes('reset') ? 'reset' : 'hold'))), 'rebalance');
+  // Every year, opponent-free: whatever is played, there is a line to show.
+  for (const y of Object.keys(YEARS)) {
+    for (const strategyId of Object.keys(STRATEGIES)) {
+      for (let slot = 0; slot < 4; slot++) {
+        const game = year((dealt) => dealt[slot], { year: y, strategyId });
+        const id = lessonId(game);
+        assert.ok(LESSONS[id], `${y} ${strategyId} ${slot}: ${id}`);
+        const { you, lazy } = summary(game);
+        if (id === 'won' || id === 'oneCard') assert.ok(you > lazy);
+        if (id === 'lost' || id === 'panic') assert.ok(you < lazy);
+      }
     }
   }
 });

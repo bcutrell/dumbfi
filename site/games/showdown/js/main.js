@@ -3,11 +3,11 @@
 import { sprite } from './art.js';
 import { startBackground } from './background.js';
 import { MONTHS, drawChart, percent } from './chart.js';
-import { ASSETS, ASSET_IDS, LEGENDS, MOVES, STRATEGIES, YEARS } from './content.js';
+import { ASSETS, ASSET_IDS, LEGENDS, LESSONS, MOVES, STRATEGIES, YEARS } from './content.js';
 import { MARKET } from './data.js';
 import { el } from './dom.js';
 import {
-  START_CASH, difficulty, isLocked, isOver, newGame, offers, outcome, play, previewMove, summary,
+  START_CASH, difficulty, isLocked, isOver, lessonId, newGame, offers, outcome, play, previewMove, summary,
 } from './engine.js';
 import { isMuted, setMuted, sound } from './sound.js';
 
@@ -144,7 +144,7 @@ function strategyScreen() {
   pickScreen({
     step: 2,
     title: 'Pick your starting strategy',
-    hint: LEGENDS[choice.legendId].how,
+    hint: 'This is what you own on day one. You can change it every month.',
     back: legendScreen,
     cards: Object.entries(STRATEGIES).map(([id, strategy]) =>
       el('button', {
@@ -231,7 +231,7 @@ function sidebar(game, resolved) {
   const showing = resolved ? game.month - 1 : game.month;
   const even = outcome(lead) === 'tied';
   const score = (name, value, color) =>
-    scoreBox(name, money(value), `${percent(value / START_CASH - 1)} this year`, color);
+    scoreBox(name, money(value), percent(value / START_CASH - 1), color);
 
   return el('aside', { cls: 'panel side' },
     el('div', { cls: 'versus' }, sprite(game.legendId),
@@ -351,7 +351,8 @@ function turnScreen(game) {
     el('section', { cls: 'game' },
       sidebar(game, false),
       el('div', { cls: 'table' },
-        newsBox(game, headlineKicker(game.year, game.month), headline, news.sub),
+        newsBox(game, headlineKicker(game.year, game.month), headline,
+          game.month === 0 ? `${news.sub} Pick a card to play.`.trim() : news.sub),
         chartBox(game),
         mix.node,
         el('div', { cls: 'hand' }, cards.map((c) => c.card), double))),
@@ -406,7 +407,7 @@ function resultScreen(game) {
   button.focus({ preventScroll: true });
 }
 
-function lesson(game, result) {
+function tradesText(result) {
   if (result.trades === 0) return 'You did nothing all year.';
   const gap = result.you - result.lazy;
   const points = `${Math.abs(gap * 100).toFixed(1)} points`;
@@ -460,6 +461,7 @@ function endScreen(game) {
       el('div', { cls: 'verdict' }, sprite(won ? 'trophy' : game.legendId),
         el('div', {}, title,
           el('p', {}, `You finished ${game.year} ${ending.gap(money(gap))} ${legend.name}.`))),
+      el('p', { cls: 'learned' }, el('b', {}, 'What you learned'), LESSONS[lessonId(game)]),
       el('div', { cls: 'finals' },
         final('You', result.you, 'var(--you)'),
         final(legend.name, result.legend, 'var(--legend)'),
@@ -467,10 +469,11 @@ function endScreen(game) {
       chartBox(game, true),
       el('div', { cls: 'panel lessons' },
         el('h3', {}, 'How your trades did'),
-        el('p', {}, lesson(game, result)),
+        el('p', {}, tradesText(result)),
         card(result.best, 'Best card'),
         card(result.worst, 'Worst card'),
-        el('p', { cls: 'muted' }, `Trading fees: ${money(game.fees)}. ${legend.how}`)),
+        el('p', { cls: 'muted' }, `You paid ${money(game.fees)} in fees and no taxes. `,
+          el('a', { href: '../../rebalance/' }, 'Rebalance Rumble'), ' has the taxes.')),
       el('div', { cls: 'row' },
         el('button', { cls: 'btn', onclick: () => { sound.click(); startGame(); } }, 'Rematch'),
         el('button', { cls: 'btn blue', onclick: () => { sound.click(); felt('green'); yearScreen(); } }, 'New year'),

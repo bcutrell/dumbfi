@@ -127,12 +127,10 @@ dd { white-space: nowrap; }
 .lock { color: var(--gold); }
 
 @media (min-width: 861px) { .stage > .receipt { position: sticky; top: 16px; margin-bottom: 40px; } }
-.peek { display: none; }
-@media (max-width: 860px) {
-  .peek { display: block; position: sticky; bottom: 0; z-index: 1; padding: 12px 16px; background: var(--ink); border-top: 4px solid var(--gold); color: var(--text); text-align: center; }
-}
 #result:focus, #client-title:focus { outline: none; }
 #result p { margin: 10px 0; }
+.learned { padding: 10px 12px; border-left: 6px solid var(--gold); background: #e6dabd; }
+.learned b { display: block; }
 .plain { display: block; width: 100%; min-height: 44px; background: none; border: 0; color: inherit; font: inherit; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
 [hidden] { display: none !important; }
 
@@ -141,11 +139,20 @@ dd { white-space: nowrap; }
 .notes p { margin: 4px 0; }
 
 @media (max-width: 600px) {
-  .clients { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  .brief { grid-template-columns: 64px minmax(0, 1fr); gap: 14px; align-items: start; }
+  .top p { display: none; } /* the client's story says it */
+  .clients { gap: 6px; margin-bottom: 18px; }
+  .client { padding: 6px 2px; gap: 4px; border-width: 3px; }
+  .client > .sprite { width: 36px; }
+  .client .stars { gap: 1px; }
+  .client .stars span { width: 11px; }
+  .brief { grid-template-columns: minmax(0, 1fr); margin-bottom: 18px; }
+  .portrait { display: none; } /* the picked client is right above */
   .pile-row { grid-template-columns: minmax(0, 1fr); padding: 14px; }
-  .pile-row > .sprite { display: none; }
+  .pile-row > .sprite, .from { display: none; } /* the gauge still marks where it started */
   .hand { gap: 10px; }
   .lot { width: calc(50% - 5px); }
   .pile-row .message { font-size: 14px; line-height: 1.35; }
+}
+@media (max-width: 360px) {
+  .limits { font-size: 13px; line-height: 1.8; } /* stays on one line, so nothing jumps */
 }

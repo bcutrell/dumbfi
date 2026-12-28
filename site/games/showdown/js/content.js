@@ -93,6 +93,17 @@ export const MOVES = {
   hold: { name: 'Do Nothing', hold: true, blurb: 'Keep what you have. No fee.' },
 };
 
+// The line at the end of a game. engine.js picks which one.
+export const LESSONS = {
+  still: "Doing nothing is a real strategy. You paid no fees and never sold at a bad time.",
+  panic: 'Selling in a panic can mean missing the rebound.',
+  rebalance: 'Rebalancing takes you back to the mix you chose, so one winner can\'t take over.',
+  oneCard: 'One lucky month can make a whole year look smart.',
+  won: "Your trades paid off this year. Even most experts can't do that every year.",
+  lost: 'More trading doesn\'t mean more money. Doing nothing would have beaten you.',
+  tied: 'All that trading got you about the same as doing nothing.',
+};
+
 // Twelve headlines per year, January to December. Each one was public in the
 // first few days of its month at the latest, so nobody is handed the future.
 // The three moves are dealt with it; "Do Nothing" is always available.

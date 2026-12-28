@@ -59,9 +59,16 @@
   function heading(name, row) {
     const moved = Math.abs(row.weight - row.weightBefore) > 0.05;
     return `<div class="name"><h3>${name}</h3>
-      <span class="${row.ok ? "buy" : "sell"}">${moved ? `${percent(row.weightBefore)} to ` : ""}${percent(row.weight)}</span></div>
+      <span class="${row.ok ? "buy" : "sell"}">${moved ? `<span class="from">${percent(row.weightBefore)} to </span>` : ""}${percent(row.weight)}</span></div>
       ${gauge(row)}
-      <p class="hint limits">Keep between ${row.limits[0]}% and ${row.limits[1]}%</p>`;
+      <p class="hint limits">${nextStep(row)}</p>`;
+  }
+
+  // What to do about a pile, so nobody has to read the rules first.
+  function nextStep({ holding, weight, limits: [low, high], ok }) {
+    if (ok) return `In range: ${low}% to ${high}%`;
+    if (weight > high) return holding ? `Too high. Sell to ${high}% or less.` : "Too much cash. Buy something.";
+    return holding ? `Too low. Buy to ${low}% or more.` : "Too little cash. Sell something.";
   }
 
   function lotCard(holding, lot) {
@@ -107,10 +114,10 @@
 
   function cashPile(result, request, item) {
     const { cash } = result;
-    const need = request ? `<p>${money(request)} for the ${item} comes out first. ${cash.after < 0 ? `You're ${money(-cash.after)} short.` : "Covered."}</p>` : "";
+    const need = request ? `<p>The ${item} takes ${money(request)}.</p>` : "";
     return `<article class="panel pile-row">
       ${sprite(SPRITES.CASH)}
-      <div>${heading("Cash under the mattress", cash)}${need}<p>${cash.after < 0 ? "&nbsp;" : `${money(cash.after)} left`}</p></div>
+      <div>${heading("Cash under the mattress", cash)}${need}<p>${cash.after < 0 ? `You're ${money(-cash.after)} short.` : `${money(cash.after)} left`}</p></div>
     </article>`;
   }
 
@@ -140,7 +147,7 @@
     $("result").hidden = !sent;
     $("rules").textContent = result.ok ? "Every pile is inside its limits." : `${fine} of ${all.length} piles inside their limits.`;
     $("send").disabled = !result.ok;
-    $("peek").textContent = `Tax ${money(bill.tax)}. ${fine} of ${all.length} piles OK.`;
+    $("peek").textContent = `Tax ${money(bill.tax)}. ${result.ok && !sent ? "Ready to send." : `${fine} of ${all.length} piles OK.`}`;
     if (!sent) return;
     render($("stars"), sent === "player" ? starRow(earned) : "");
     $("verdict").textContent = sent === "raccoon"
@@ -173,7 +180,15 @@
     render($("portrait"), sprite(CLIENTS[level.id]));
     $("client-title").textContent = `${level.client}: ${level.title}`;
     $("story").textContent = level.story;
-    render($("piles"), cashPile(result, g.request, level.request?.item) + result.rows.map(pile).join(""));
+    // The piles that need fixing come first and locked ones last. This goes by
+    // where they started, so no pile moves while you play.
+    const piles = [
+      { row: result.cash, html: cashPile(result, g.request, level.request?.item) },
+      ...result.rows.map((row) => ({ row, html: pile(row) })),
+    ];
+    const place = ({ row: { holding, weightBefore, limits: [low, high] } }) =>
+      holding?.locked ? 2 : weightBefore >= low && weightBefore <= high ? 1 : 0;
+    render($("piles"), piles.sort((a, b) => place(a) - place(b)).map((p) => p.html).join(""));
     drawReceipt(g, result);
     drawNotes(g, result);
   }
