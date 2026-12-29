@@ -1,4 +1,4 @@
-/* Send It? Colors and buttons come from ../assets/dumbfi.css, and the layout from ../assets/page.css. */
+/* Drift Happens. Colors and buttons come from ../assets/dumbfi.css, and the layout from ../assets/page.css. */
 main.band, header.band { padding-inline: max(16px, calc((100% - 760px) / 2)); }
 main.band { padding-top: 12px; }
 [tabindex="-1"]:focus { outline: none; }

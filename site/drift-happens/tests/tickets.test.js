@@ -1,4 +1,4 @@
-// Checks Send It? over many random rounds. Run with: make test
+// Checks Drift Happens over many random rounds. Run with: make test
 const test = require("node:test");
 const assert = require("node:assert/strict");
 const Tickets = require("../tickets.js");
