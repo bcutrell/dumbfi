@@ -1,5 +1,4 @@
-// The raccoon's notes: one plain reason for every trade, and for every pile
-// left alone. The facts come from Desk; only the wording lives here.
+// The raccoon's notes: one plain reason for every trade. The facts come from Desk; only the wording lives here.
 const Raccoon = (() => {
   const node = typeof module !== "undefined";
   const D = node ? require("./desk.js") : Desk;
@@ -24,13 +23,9 @@ const Raccoon = (() => {
       SPARE_CASH: "There was too much cash, and this pile was below its target.",
       SPARE_CASH_AWAY: "There was too much cash, but this pile didn't need it.",
       NO_REASON: "No reason for this one. It was fine before.",
-      HOLD: "Inside its limits, so there's no need to trade.",
-      STILL_OUT: `Still outside its limits at ${percent(row.weight)}.`,
-      LOCKED: "Locked until next year. I tried the window.",
     };
     const code = D.reason(result, row);
-    const traded = row.sold || row.bought;
-    const miss = traded && !row.ok ? ` Now it's at ${percent(row.weight)}, which is outside its limits.` : "";
+    const miss = !row.ok ? ` Now it's at ${percent(row.weight)}, which is outside its limits.` : "";
     return { code, text: reasons[code] + miss };
   }
 
@@ -51,17 +46,17 @@ const Raccoon = (() => {
     return `${start}: down ${money(-fullGain)}. ${gains ? "That cancels gains elsewhere." : "There are no gains to cancel, so it's saved for later."}`;
   }
 
-  // [{ ticker, action: "Sell $5,000", code, why, lots: [text] }], trades first.
+  // [{ ticker, action: "Sell $5,000", code, why, lots: [text] }], one for each pile that was traded.
   function notes(game, result) {
-    return result.rows.map((row) => {
+    return result.rows.filter((row) => row.sold || row.bought).map((row) => {
       const { code, text } = why(game, result, row);
       return {
         ticker: row.holding.ticker,
-        action: row.sold ? `Sell ${money(row.sold)}` : row.bought ? `Buy ${money(row.bought)}` : "No trade",
+        action: row.sold ? `Sell ${money(row.sold)}` : `Buy ${money(row.bought)}`,
         code, why: text,
         lots: row.pieces.map((piece) => lotNote(result, row, piece)),
       };
-    }).sort((a, b) => (a.action === "No trade") - (b.action === "No trade"));
+    });
   }
 
   return { notes, age, percent };

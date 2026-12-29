@@ -157,7 +157,7 @@ const Desk = (() => {
 
   // --- Reasons ---
 
-  // One code per holding, picked from the facts in order of urgency.
+  // One code per trade, picked from the facts in order of urgency.
   function reason(result, row) {
     const [low, high] = row.limits;
     const target = row.holding.target;
@@ -166,7 +166,6 @@ const Desk = (() => {
     const others = result.rows.filter((r) => r !== row);
     const floorNeeds = others.some((r) => r.bought && r.weightBefore < r.limits[0] - EPS);
 
-    if (row.holding.locked) return "LOCKED";
     if (row.sold) {
       if (row.weightBefore > high + EPS) return "OVER_LIMIT";
       // Without this sale there would still be enough cash, so the loss is the point.
@@ -178,14 +177,11 @@ const Desk = (() => {
       if (usesLoss) return "USE_LOSS";
       return closer ? "CLOSER" : "NO_REASON";
     }
-    if (row.bought) {
-      if (row.weightBefore < low - EPS) return "UNDER_LIMIT";
-      if (cash.weightBefore + sum(result.rows.map((r) => percentOf(result, r.sold))) > cash.limits[1] + EPS) {
-        return closer ? "SPARE_CASH" : "SPARE_CASH_AWAY";
-      }
-      return closer ? "CLOSER" : "NO_REASON";
+    if (row.weightBefore < low - EPS) return "UNDER_LIMIT";
+    if (cash.weightBefore + sum(result.rows.map((r) => percentOf(result, r.sold))) > cash.limits[1] + EPS) {
+      return closer ? "SPARE_CASH" : "SPARE_CASH_AWAY";
     }
-    return row.ok ? "HOLD" : "STILL_OUT";
+    return closer ? "CLOSER" : "NO_REASON";
   }
   const percentOf = (result, value) => (value / result.total) * 100;
   const othersGain = (result, row) =>

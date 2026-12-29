@@ -1,12 +1,9 @@
 /* Rebalance Rumble. Colors, fonts, .panel and .btn come from ../assets/dumbfi.css, and the layout from ../assets/page.css. */
-* { min-width: 0; }
-body { overflow-x: clip; }
+.panel { margin-bottom: 32px; }
 small { color: var(--text-dim); }
 small { font-size: 15px; }
-.panel { margin-bottom: 32px; }
 
 .stage { --receipt-w: 350px; }
-.sprite { display: block; width: 100%; height: auto; shape-rendering: crispEdges; }
 
 .holding { display: grid; grid-template-columns: 52px minmax(0, 1fr); gap: 4px 14px; padding: 12px 0; border-bottom: 2px solid var(--line); }
 .holding > .sprite { width: 52px; grid-row: span 2; align-self: center; }
@@ -89,7 +86,6 @@ dd { white-space: nowrap; }
 .client[aria-pressed="true"] { --lift: 6px; border-color: var(--gold); }
 .stars { display: flex; justify-content: center; gap: 3px; }
 .stars span { width: 16px; }
-.stars .off { filter: grayscale(1) brightness(.75); opacity: .5; }
 #stars { gap: 8px; margin: 8px 0; }
 #stars span { width: 44px; }
 
@@ -100,8 +96,6 @@ dd { white-space: nowrap; }
 .pile-row p { margin: 4px 0; }
 .pile-row .name span { font-weight: 700; }
 .gauge { position: relative; height: 18px; margin: 8px 0; background: var(--panel-sunk); }
-.gauge i { position: absolute; top: 0; bottom: 0; }
-.gauge .zone { background: var(--green); opacity: .6; }
 .gauge .was { width: 4px; margin-left: -2px; background: var(--text-dim); opacity: .6; }
 .gauge .now { width: 12px; margin-left: -6px; top: -5px; bottom: -5px; background: var(--loss); border: 3px solid var(--ink); }
 .gauge .now.ok { background: var(--text); }
@@ -132,7 +126,6 @@ dd { white-space: nowrap; }
 .learned { padding: 10px 12px; border-left: 6px solid var(--gold); background: #e6dabd; }
 .learned b { display: block; }
 .plain { display: block; width: 100%; min-height: 44px; background: none; border: 0; color: inherit; font: inherit; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
-[hidden] { display: none !important; }
 
 .notes { list-style: none; margin: 12px 0 0; padding: 0; }
 .notes li { display: grid; grid-template-columns: 40px minmax(0, 1fr); gap: 14px; padding: 12px 0; border-top: 2px solid var(--line); }

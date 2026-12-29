@@ -1,5 +1,9 @@
-/* Layout shared by the inner pages: rebalance, tax-dashboard and how-it-works.
+/* Layout shared by the inner pages: everything but the home page and Trust Me Bro Backtests.
    Link it after dumbfi.css and before the page's own style.css. */
+
+* { min-width: 0; }
+body { overflow-x: clip; }
+[hidden] { display: none !important; }
 
 .band { padding: 28px max(16px, calc((100% - 1160px) / 2)); }
 .top { padding-block: 0 8px; }
@@ -10,6 +14,12 @@ h3 { font-size: 20px; }
 p { margin: 8px 0; max-width: 70ch; }
 .hint { color: var(--text-dim); }
 footer { background: var(--ink); }
+
+/* Pixel art, star ratings and range gauges. The size is up to the page. */
+.sprite { display: block; width: 100%; height: auto; shape-rendering: crispEdges; }
+.stars .off { filter: grayscale(1) brightness(.75); opacity: .5; }
+.gauge i { position: absolute; top: 0; bottom: 0; }
+.gauge .zone { background: var(--green); opacity: .6; }
 
 /* A tool with a receipt beside it. Set --receipt-w on .stage. */
 .stage { display: grid; grid-template-columns: minmax(0, 1fr) var(--receipt-w); gap: 28px; align-items: start; }

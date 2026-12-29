@@ -3,14 +3,14 @@
 import { ASSET_IDS, LEGENDS, MOVES, STRATEGIES, YEARS } from './content.js';
 
 export const START_CASH = 1_000_000;
-export const FEE = 0.001; // 0.1% of whatever changes hands, as in the first DumbFi game
-export const DOUBLES = 3; // double-downs per year
+export const FEE = 0.001; // 0.1% of whatever changes hands
+const DOUBLES = 3; // double-downs per year
 const EVEN = 0.0005; // returns closer than this show as the same number
 
 const fill = (weights) => Object.fromEntries(ASSET_IDS.map((id) => [id, weights[id] ?? 0]));
 
 /** Small seeded random generator, so the monkey's year can be replayed. */
-export function seededRandom(seed) {
+function seededRandom(seed) {
   let a = seed >>> 0;
   return () => {
     a = (a + 0x6d2b79f5) >>> 0;

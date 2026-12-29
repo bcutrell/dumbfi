@@ -9,7 +9,7 @@ const Tickets = (() => {
   const node = typeof module !== "undefined";
   const T = node ? require("../rebalance/tax-lots.js") : TaxLots;
   const { taxBill } = node ? require("../rebalance/desk.js") : Desk;
-  const { money } = node ? require("../rebalance/shared.js") : Shared;
+  const { PEOPLE, makeDice, money } = node ? require("../rebalance/shared.js") : Shared;
 
   const CALLS = ["trade", "hold", "adjust", "bug"];
   const ROUNDS = 8;
@@ -21,15 +21,6 @@ const Tickets = (() => {
   // How much each one swings in a year, and how much they move together.
   const SWING = { MOON: 0.3, DUCK: 0.25, SOCK: 0.2, NAPS: 0.15 };
   const TOGETHER = 0.3;
-
-  const PEOPLE = [
-    ["gnome", "Larry the Lawn Gnome"], ["gnome", "Sherry, Head Gnome"],
-    ["ghost", "Linda, Also a Ghost"], ["ghost", "The Late Mr. Pibb"],
-    ["pirate", "First Mate Crumbs"], ["pirate", "Dread Pirate Susan"],
-    ["vampire", "Countess Pivot Table"], ["vampire", "Vlad from Accounting"],
-    ["yeti", "Greg Yeti"], ["yeti", "Big Kevin"],
-    ["wizard", "Pam, Deputy Wizard"], ["wizard", "Merlin's Landlord"],
-  ];
 
   const { sum } = T;
   const NAMES = { MOON: "Moon Cheese", DUCK: "Rubber Duck", SOCK: "Lost Sock", NAPS: "Nap Pods" };
@@ -172,43 +163,34 @@ const Tickets = (() => {
     bug: "Check the numbers before you trust them.",
   };
 
-  // What is wrong with a view, worst first, in a few words.
-  function problems(view) {
-    const out = view.rows.filter((r) => !r.ok)
-      .map((r) => `${nameOf(r.stock)} is too ${r.after > r.target ? "high" : "low"}`);
-    if (out.length) return out[0];
+  // The first thing wrong with a view, in a few words.
+  function problem(view) {
+    const off = view.rows.find((r) => !r.ok);
+    if (off) return `${nameOf(off.stock)} is too ${off.after > off.target ? "high" : "low"}`;
     if (!view.limits.error) return "Tracking error is over the limit";
-    return view.limits.tax ? null : "The tax is over budget";
+    return "The tax is over budget";
   }
 
   function explain(ticket) {
     const [before, after] = [preview(ticket, 0), preview(ticket)];
-    if (ticket.right === "hold") return `Everything was already within its limits. This would waste ${money(after.tax)} on tax.`;
-    if (ticket.right === "trade") return `${problems(before)}. This fixes it ${after.tax ? `for ${money(after.tax)}, within the tax budget` : "with no tax"}.`;
-    return `${problems(before)}, so it needs a trade. As proposed, ${problems(after).replace(/^The|^Tracking/, (w) => w.toLowerCase())}.`;
+    if (ticket.right === "hold") return `Everything was within its limits. This would waste ${money(after.tax)} on tax.`;
+    if (ticket.right === "trade") return `${problem(before)}. This fixes it ${after.tax ? `for ${money(after.tax)}, within the tax budget` : "with no tax"}.`;
+    return `${problem(before)}, so it needs a trade. As proposed, ${problem(after).replace(/^The|^Tracking/, (w) => w.toLowerCase())}.`;
   }
 
   // --- A round of eight ---
 
   // At least one of each call, and the rest at random, so counting doesn't help.
   function newRound(random = Math.random) {
-    const shuffle = (list) => {
-      const out = [...list];
-      for (let i = out.length - 1; i > 0; i--) {
-        const j = Math.floor(random() * (i + 1));
-        [out[i], out[j]] = [out[j], out[i]];
-      }
-      return out;
-    };
-    const dice = { random, shuffle, pick: (list) => list[Math.floor(random() * list.length)] };
+    const dice = makeDice(random);
     // Two of each to draw the other four from, so no call comes up more than three times.
-    const extra = shuffle([...CALLS, ...CALLS]).slice(0, ROUNDS - CALLS.length);
+    const extra = dice.shuffle([...CALLS, ...CALLS]).slice(0, ROUNDS - CALLS.length);
     const first = dice.pick(["trade", "hold"]); // the two plain ones make a kinder start
     const calls = [...CALLS, ...extra];
     calls.splice(calls.indexOf(first), 1);
-    const people = shuffle(PEOPLE);
-    const bugs = shuffle(Object.keys(BUGS));
-    return [first, ...shuffle(calls)].map((right, i) => {
+    const people = dice.shuffle(PEOPLE);
+    const bugs = dice.shuffle(Object.keys(BUGS));
+    return [first, ...dice.shuffle(calls)].map((right, i) => {
       const ticket = right === "bug" ? makeBug(bugs.pop(), dice) : make(right, dice);
       const full = { ...ticket, right, sprite: people[i][0], client: people[i][1] };
       return { ...full, view: ticket.view ?? preview(full), why: ticket.why ?? explain(full) };
@@ -217,7 +199,7 @@ const Tickets = (() => {
 
   const stars = (correct) => (correct === ROUNDS ? 3 : correct >= 6 ? 2 : correct >= 4 ? 1 : 0);
 
-  return { CALLS, RULES, BUGS, SIZES, POINT, BAND, MAX_ERROR, ROUNDS, trackingError, preview, judge, problems, newRound, stars, nameOf };
+  return { CALLS, RULES, BUGS, SIZES, POINT, BAND, MAX_ERROR, ROUNDS, trackingError, preview, newRound, stars, nameOf };
 })();
 
 if (typeof module !== "undefined") module.exports = Tickets;
