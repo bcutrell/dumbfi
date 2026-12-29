@@ -251,6 +251,9 @@ footer {
   border-top: 4px solid var(--line);
 }
 
+/* No hole in the grid when the last card has no neighbor. */
+.tools > :last-child:nth-child(even) { grid-column: 1 / -1; }
+
 @media (max-width: 960px) {
   .tools { grid-template-columns: 1fr; }
 }
