@@ -1,5 +1,5 @@
 {
-  const { SPRITES, CLIENTS, COMPANIES, sprite, raccoon, money, count, billLines, render } = Shared;
+  const { SPRITES, CLIENTS, COMPANIES, sprite, raccoon, starRow, money, count, billLines, render } = Shared;
   const { age, percent } = Raccoon;
   const $ = (id) => document.getElementById(id);
   const SAVE_KEY = "dumbfi-rebalance-stars";
@@ -32,9 +32,6 @@
   const parFor = (g) => Desk.settle(g, g.level.best).bill.tax;
 
   // --- Drawing ---
-
-  const starRow = (n) =>
-    [1, 2, 3].map((i) => `<span class="${i <= n ? "" : "off"}">${sprite(SPRITES.STAR)}</span>`).join("");
 
   function drawClients() {
     render($("clients"), LEVELS.map((level, i) => `
@@ -160,7 +157,7 @@
   }
 
   function drawNotes(g, result) {
-    const trades = Raccoon.notes(g, result).filter((n) => n.action !== "No trade");
+    const trades = Raccoon.notes(g, result);
     $("notes-panel").hidden = !trades.length;
     render($("notes"), trades.map((n) => `<li>
       ${sprite(SPRITES[n.ticker])}

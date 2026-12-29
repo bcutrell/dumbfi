@@ -97,8 +97,7 @@ const TaxLots = (() => {
     return trades;
   }
 
-  // Carry out trades and return new holdings. Not in the Python version, which
-  // only estimates. Sells use up lots in selector order; buys add a new lot.
+  // Carry out trades and return new holdings. Sells use up lots in selector order; buys add a new lot.
   function applyTrades(holdings, prices, trades, config) {
     const DUST = 1e-9;
     return holdings.map((h) => {

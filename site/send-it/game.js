@@ -1,5 +1,5 @@
 {
-  const { SPRITES, CLIENTS, sprite, raccoon, money, render } = Shared;
+  const { CLIENTS, sprite, raccoon, starRow, money, render } = Shared;
   const { BAND, MAX_ERROR, POINT, SIZES, ROUNDS } = Tickets;
   const $ = (id) => document.getElementById(id);
   const GAUGE_MAX = 50; // the gauges run from 0% to 50% of the account
@@ -65,7 +65,7 @@
     render($("portrait"), sprite(CLIENTS[t.sprite]));
     $("client").textContent = t.client;
     $("account").textContent = `${t.retirement ? "Retirement" : "Taxed"}, $100,000`;
-    render($("orders"), [...view.rows].filter((r) => r.move).sort((a, b) => a.move - b.move).map(order).join("") || "<li>No trade</li>");
+    render($("orders"), view.rows.filter((r) => r.move).sort((a, b) => a.move - b.move).map(order).join("") || "<li>No trade</li>");
     render($("holdings"), view.rows.map((r) => holding(r, graded)).join(""));
     render($("numbers"), numbers(view, Tickets.preview(t, 0), graded));
     $("choices").hidden = step !== "choose";
@@ -83,10 +83,9 @@
 
   function drawEnd() {
     const correct = results.filter(Boolean).length;
-    const stars = Tickets.stars(correct);
     const missed = [...new Set(round.filter((_, i) => !results[i]).map((t) => t.right))];
     $("end-title").textContent = `${correct} of ${ROUNDS} right`;
-    render($("stars"), [1, 2, 3].map((i) => `<span class="${i <= stars ? "" : "off"}">${sprite(SPRITES.STAR)}</span>`).join(""));
+    render($("stars"), starRow(Tickets.stars(correct)));
     render($("lessons"), missed.map((call) => `<li>${Tickets.RULES[call]}</li>`).join(""));
   }
 

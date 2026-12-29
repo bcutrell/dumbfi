@@ -1,6 +1,4 @@
 /* Tax Lot Dashboard. Colors, fonts, .panel and .card come from ../assets/dumbfi.css, and the layout from ../assets/page.css. */
-* { min-width: 0; }
-body { overflow-x: clip; }
 .panel { margin-bottom: 32px; }
 
 .apple { --c: var(--blue); }

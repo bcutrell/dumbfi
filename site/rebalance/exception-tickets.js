@@ -5,7 +5,7 @@
 const Exceptions = (() => {
   const node = typeof module !== "undefined";
   const T = node ? require("./tax-lots.js") : TaxLots;
-  const { COMPANIES, money, count, plural } = node ? require("./shared.js") : Shared;
+  const { COMPANIES, PEOPLE, makeDice, money, count, plural } = node ? require("./shared.js") : Shared;
 
   const CALLS = 3; // investigations a day, one for each ticket with a gap in it
   const TARGET = 30;
@@ -15,14 +15,6 @@ const Exceptions = (() => {
   const WASH_DAYS = 30;
   const RATES = T.DEFAULT_TAX_RATES;
 
-  const PEOPLE = [
-    ["gnome", "Larry the Lawn Gnome"], ["gnome", "Sherry, Head Gnome"],
-    ["ghost", "Linda, Also a Ghost"], ["ghost", "The Late Mr. Pibb"],
-    ["pirate", "First Mate Crumbs"], ["pirate", "Dread Pirate Susan"],
-    ["vampire", "Countess Pivot Table"], ["vampire", "Vlad from Accounting"],
-    ["yeti", "Greg Yeti, Yolanda's Ex"], ["yeti", "Big Kevin"],
-    ["wizard", "Pam, Deputy Wizard"], ["wizard", "Merlin's Landlord"],
-  ];
   const STOCKS = ["MOON", "DUCK", "NAPS"];
 
   const longTerm = (days) => days > YEAR;
@@ -51,7 +43,7 @@ const Exceptions = (() => {
       const right = inRange(weight) ? "hold" : "trade";
       const tax = taxOn(gain, 3 * YEAR);
       return {
-        stock, right, waste: tax, data: { weight },
+        right, waste: tax, data: { weight },
         plan: `Sell ${money(amount)} of ${COMPANIES[stock].name}`,
         facts: [["Share of portfolio", percent(weight)], ["Allowed range", RANGE], ["Tax if sold", money(tax)]],
         found: `The range tops out at ${HIGH}%. This is at ${percent(weight)}.`,
@@ -80,7 +72,7 @@ const Exceptions = (() => {
         retirement: `Sales in a retirement account aren't taxed.`,
       };
       return {
-        stock, right, waste: saved, data: { days, gain, retirement },
+        right, waste: saved, data: { days, gain, retirement },
         plan: `Sell ${money(amount)} of ${COMPANIES[stock].name}`,
         facts: [
           ["Account", retirement ? "Retirement" : "Regular, taxed"],
@@ -106,7 +98,7 @@ const Exceptions = (() => {
       const tax = taxOn(amount / 2, 2 * YEAR);
       const right = inRange(after) ? "hold" : "trade";
       return {
-        stock, right, waste: tax, data: { weight, deposit },
+        right, waste: tax, data: { weight, deposit },
         plan: `Sell ${money(amount)} of ${COMPANIES[stock].name}`,
         facts: [
           ["Share of portfolio", `${percent(weight)} of $100,000. Allowed: ${RANGE}`],
@@ -129,7 +121,7 @@ const Exceptions = (() => {
       const saved = retirement ? 0 : loss * RATES.longTerm;
       const right = saved > 0 ? "trade" : "hold";
       return {
-        stock, right, waste: 0, data: { retirement, loss },
+        right, waste: 0, data: { retirement, loss },
         plan: `Sell ${COMPANIES[stock].name} for the loss, and buy ${COMPANIES.SOCK.name} instead`,
         facts: [
           ["Account", retirement ? "Retirement" : "Regular, taxed"],
@@ -154,7 +146,7 @@ const Exceptions = (() => {
       const tax = taxOn(gain, 6 * YEAR);
       const right = gain > 0 ? "hold" : "trade";
       return {
-        stock, right, waste: tax, data: { gain },
+        right, waste: tax, data: { gain },
         plan: `Sell ${money(amount)} of ${COMPANIES[stock].name} and give the cash to a raccoon shelter`,
         facts: [
           ["Account", "Regular, taxed"],
@@ -178,7 +170,7 @@ const Exceptions = (() => {
       const right = inRange(weight) ? "hold" : "trade";
       const news = dice.pick(["Somebody invented the square bathtub.", "The ducks were found to be hollow."]);
       return {
-        stock: "DUCK", right, waste: 0, gap: true, data: { weight },
+        right, waste: 0, gap: true, data: { weight },
         plan: `Buy ${money(7000)} of ${COMPANIES.DUCK.name} with spare cash`,
         facts: [
           ["Price yesterday", "$100"], ["Price today", "$50"],
@@ -200,7 +192,7 @@ const Exceptions = (() => {
       const needed = want === "hold";
       const spend = dice.pick(["a hot tub, due Friday", "a used submarine, due Friday"]);
       return {
-        stock: "CASH", right: needed ? "hold" : "trade", waste: 0, gap: true, data: { needed },
+        right: needed ? "hold" : "trade", waste: 0, gap: true, data: { needed },
         plan: `Invest ${money(amount)} of cash`,
         facts: [
           ["Cash", `${percent(weight)}. Allowed: 0% to 10%`],
@@ -219,7 +211,7 @@ const Exceptions = (() => {
       const days = want === "hold" ? dice.pick([6, 12, 21]) : dice.pick([45, 60, 90]);
       const right = days <= WASH_DAYS ? "hold" : "trade";
       return {
-        stock: "SOCK", right, waste: 0, gap: true, data: { days },
+        right, waste: 0, gap: true, data: { days },
         plan: `Sell ${COMPANIES.SOCK.name} for the loss, and buy ${COMPANIES.NAPS.name} instead`,
         facts: [
           ["Account", "Regular, taxed"],
@@ -238,23 +230,14 @@ const Exceptions = (() => {
 
   // --- A day at the desk ---
 
-  function shuffle(list, random) {
-    const out = [...list];
-    for (let i = out.length - 1; i > 0; i--) {
-      const j = Math.floor(random() * (i + 1));
-      [out[i], out[j]] = [out[j], out[i]];
-    }
-    return out;
-  }
-
   // One ticket of each kind, half of them trades and half holds. The plainest
   // kind goes first, as a warm-up.
   function newDay(random = Math.random) {
-    const dice = { pick: (list) => list[Math.floor(random() * list.length)] };
+    const dice = makeDice(random);
     const [first, ...rest] = Object.keys(KINDS);
-    const kinds = [first, ...shuffle(rest, random)];
-    const answers = shuffle(kinds.map((_, i) => (i % 2 ? "trade" : "hold")), random);
-    const people = shuffle(PEOPLE, random);
+    const kinds = [first, ...dice.shuffle(rest)];
+    const answers = dice.shuffle(kinds.map((_, i) => (i % 2 ? "trade" : "hold")));
+    const people = dice.shuffle(PEOPLE);
     return kinds.map((kind, i) => ({
       kind, sprite: people[i][0], client: people[i][1], ...KINDS[kind](answers[i], dice),
     }));
@@ -268,7 +251,7 @@ const Exceptions = (() => {
     return { correct, waste, stars: missed === 0 ? 3 : missed <= 2 ? 2 : missed <= 4 ? 1 : 0 };
   }
 
-  return { CALLS, KINDS, newDay, score };
+  return { CALLS, newDay, score };
 })();
 
 if (typeof module !== "undefined") module.exports = Exceptions;

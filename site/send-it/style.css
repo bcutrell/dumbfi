@@ -1,8 +1,6 @@
 /* Send It? Colors and buttons come from ../assets/dumbfi.css, and the layout from ../assets/page.css. */
 main.band, header.band { padding-inline: max(16px, calc((100% - 760px) / 2)); }
 main.band { padding-top: 12px; }
-.sprite { display: block; width: 100%; height: auto; shape-rendering: crispEdges; }
-[hidden] { display: none !important; }
 [tabindex="-1"]:focus { outline: none; }
 
 .progress { display: flex; gap: 8px; margin: 0 0 16px; padding: 0; list-style: none; }
@@ -22,8 +20,6 @@ main.band { padding-top: 12px; }
 .holding { display: grid; grid-template-columns: 8em minmax(0, 1fr) 8em; gap: 14px; align-items: center; min-height: 38px; }
 .holding span:last-child { text-align: right; }
 .gauge { position: relative; height: 16px; background: var(--panel-sunk); }
-.gauge i { position: absolute; top: 0; bottom: 0; }
-.gauge .zone { background: var(--green); opacity: .6; }
 .gauge .was { width: 4px; margin-left: -2px; background: var(--text-dim); }
 .gauge .now { top: -5px; bottom: -5px; width: 12px; margin-left: -6px; background: var(--text); border: 3px solid var(--ink); }
 
@@ -51,7 +47,6 @@ main.band { padding-top: 12px; }
 .stars { display: flex; gap: 8px; margin: 12px 0; }
 #ticket > .hint { margin: 18px 0 0; }
 .stars span { width: 44px; }
-.stars .off { filter: grayscale(1) brightness(.75); opacity: .5; }
 #lessons { padding-left: 1.2em; }
 #lessons:empty { display: none; }
 

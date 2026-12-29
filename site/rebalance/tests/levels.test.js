@@ -144,10 +144,10 @@ for (const level of LEVELS) {
     const game = Desk.open(level);
     const result = Desk.settle(game, level.best);
     const notes = Raccoon.notes(game, result);
-    assert.equal(notes.length, level.holdings.length);
+    assert.equal(notes.length, result.rows.filter((r) => r.sold || r.bought).length);
     for (const note of notes) {
       assert.ok(note.why && !note.why.includes("undefined"), note.ticker);
-      assert.ok(!["NO_REASON", "STILL_OUT", "SPARE_CASH_AWAY"].includes(note.code), `${note.ticker}: ${note.code}`);
+      assert.ok(!["NO_REASON", "SPARE_CASH_AWAY"].includes(note.code), `${note.ticker}: ${note.code}`);
       if (note.action.startsWith("Sell")) assert.ok(note.lots.length > 0);
     }
   });

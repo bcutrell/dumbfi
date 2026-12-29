@@ -1,5 +1,5 @@
 {
-  const { SPRITES, CLIENTS, sprite, raccoon, money, render } = Shared;
+  const { CLIENTS, sprite, raccoon, starRow, money, render } = Shared;
   const $ = (id) => document.getElementById(id);
   const ACCOUNTS = 1000;
   const COLUMNS = 100;
@@ -78,7 +78,7 @@
   }
 
   function drawEnd({ correct, stars }) {
-    render($("stars"), [1, 2, 3].map((i) => `<span class="${i <= stars ? "" : "off"}">${sprite(SPRITES.STAR)}</span>`).join(""));
+    render($("stars"), starRow(stars));
     const missed = tickets.filter((_, i) => !isRight(i));
     $("summary").textContent = `${correct} of ${tickets.length} good calls. ${missed.length ? "Remember these:" : "The machine would like your autograph."}`;
     render($("review"), missed.map((t) => `<li>${sprite(CLIENTS[t.sprite])}<div><h3>${t.client}</h3><p>${t.rule}</p></div></li>`).join(""));

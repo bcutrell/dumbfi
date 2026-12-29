@@ -1,4 +1,4 @@
-// Pixel art, names and number formats used by both the levels and free play.
+// Pixel art, names, number formats and dice shared by Rebalance Rumble and Send It?
 const Shared = (() => {
   // --- Pixel art: one character per pixel, "." is see-through ---
 
@@ -52,6 +52,10 @@ const Shared = (() => {
   }
   const raccoon = (mood) => sprite(RACCOON.map((row) => row.replace("MMMM", MOUTHS[mood])));
 
+  // Three stars, with the ones not earned grayed out.
+  const starRow = (earned) =>
+    [1, 2, 3].map((i) => `<span class="${i <= earned ? "" : "off"}">${sprite(SPRITES.STAR)}</span>`).join("");
+
   // --- Names and colors ---
 
   const COMPANIES = {
@@ -62,6 +66,16 @@ const Shared = (() => {
     HAUNT: { name: "Haunted Timeshare Fund", color: "#b9c9c9" },
     CASH: { name: "Under the mattress", color: "#92cc41" },
   };
+
+  // Clients for the games that deal a random day: [CLIENTS picture, name].
+  const PEOPLE = [
+    ["gnome", "Larry the Lawn Gnome"], ["gnome", "Sherry, Head Gnome"],
+    ["ghost", "Linda, Also a Ghost"], ["ghost", "The Late Mr. Pibb"],
+    ["pirate", "First Mate Crumbs"], ["pirate", "Dread Pirate Susan"],
+    ["vampire", "Countess Pivot Table"], ["vampire", "Vlad from Accounting"],
+    ["yeti", "Greg Yeti"], ["yeti", "Big Kevin"],
+    ["wizard", "Pam, Deputy Wizard"], ["wizard", "Merlin's Landlord"],
+  ];
 
   // --- Formats ---
 
@@ -77,6 +91,22 @@ const Shared = (() => {
     if (bill.lossLeft > 0) lines.push(["Loss left for later", money(bill.lossLeft)]);
     if (!lines.length) lines.push([bill.sold ? "No gain, no tax" : "Nothing sold", "$0"]);
     return lines.map(([name, amount]) => `<div><dt>${name}</dt><dd>${amount}</dd></div>`).join("");
+  }
+
+  // --- Dice ---
+
+  // Everything random goes through these, so tests can replay a game.
+  function makeDice(random) {
+    const pick = (list) => list[Math.floor(random() * list.length)];
+    const shuffle = (list) => {
+      const out = [...list];
+      for (let i = out.length - 1; i > 0; i--) {
+        const j = Math.floor(random() * (i + 1));
+        [out[i], out[j]] = [out[j], out[i]];
+      }
+      return out;
+    };
+    return { random, pick, shuffle };
   }
 
   // --- Page updates ---
@@ -114,7 +144,10 @@ const Shared = (() => {
     updateChildren(from, to);
   }
 
-  return { SPRITES, CLIENTS, COMPANIES, sprite, raccoon, plural, money, count, billLines, render };
+  return {
+    SPRITES, CLIENTS, COMPANIES, PEOPLE,
+    sprite, raccoon, starRow, plural, money, count, billLines, makeDice, render,
+  };
 })();
 
 if (typeof module !== "undefined") module.exports = Shared;
