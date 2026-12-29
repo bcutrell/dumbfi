@@ -24,7 +24,7 @@ Then open <http://localhost:8000>.
 | `assets/` | Shared colors, cards, buttons, font and moving background. `page.css` is the layout of the inner pages |
 | `games/showdown/` | Trust Me Bro Backtests |
 | `rebalance/` | Rebalance Rumble, with free play and the Exception Desk bonus level |
-| `send-it/` | Send It? It uses the tax rules and pictures in `rebalance/` |
+| `drift-happens/` | Drift Happens. It uses the tax rules and pictures in `rebalance/` |
 | `tax-dashboard/` | Tax Lot Dashboard |
 | `how-it-works/` | How the sausage is made. Update it when a tool's numbers or rules change |
 

@@ -1,4 +1,4 @@
-// Send It? tickets: a trade for a whole account, and whether it should go out.
+// Drift Happens tickets: a trade for a whole account, and whether it should go out.
 // The answer always comes from the same three limits, checked in this order:
 //   bug     the numbers can't be right
 //   hold    everything is within its limits already

@@ -1,4 +1,4 @@
-// Pixel art, names, number formats and dice shared by Rebalance Rumble and Send It?
+// Pixel art, names, number formats and dice shared by Rebalance Rumble and Drift Happens
 const Shared = (() => {
   // --- Pixel art: one character per pixel, "." is see-through ---
 
