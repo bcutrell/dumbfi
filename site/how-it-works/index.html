@@ -93,7 +93,7 @@
       </div>
     </div>
     <p>Other tests try every way to fix each client's portfolio, and compare ten yearly returns with known figures.</p>
-    <p>Read the tests: <a href="https://github.com/bcutrell/dumbfi/blob/main/site/rebalance/tests/levels.test.js">clients</a>, <a href="https://github.com/bcutrell/dumbfi/blob/main/site/rebalance/tests/tax-lots.test.js">rebalancing</a>, <a href="https://github.com/bcutrell/dumbfi/blob/main/site/rebalance/tests/exception-tickets.test.js">Exception Desk</a>, <a href="https://github.com/bcutrell/dumbfi/blob/main/site/drift-happens/tests/tickets.test.js">Drift Happens</a>, <a href="https://github.com/bcutrell/dumbfi/blob/main/site/tax-dashboard/tests/lots.test.js">tax lots</a>, <a href="https://github.com/bcutrell/dumbfi/blob/main/site/games/showdown/test/engine.test.js">Backtests</a>.</p>
+    <p>Read the tests: <a href="https://github.com/bcutrell/dumbfi/blob/main/site/rebalance/tests/levels.test.js">clients</a>, <a href="https://github.com/bcutrell/dumbfi/blob/main/site/rebalance/tests/tax-lots.test.js">rebalancing</a>, <a href="https://github.com/bcutrell/dumbfi/blob/main/site/drift-happens/tests/tickets.test.js">Drift Happens</a>, <a href="https://github.com/bcutrell/dumbfi/blob/main/site/tax-dashboard/tests/lots.test.js">tax lots</a>, <a href="https://github.com/bcutrell/dumbfi/blob/main/site/games/showdown/test/engine.test.js">Backtests</a>.</p>
     <p class="catch">If a test fails, the site doesn't update.</p>
   </section>
 
@@ -121,7 +121,7 @@
         <h3>Rebalance Rumble</h3>
         <h4>Real</h4>
         <ul>
-          <li>The rules on holding periods, losses, wash sales, stock splits, retirement accounts and donated shares.</li>
+          <li>The rules on holding periods, losses and wash sales.</li>
         </ul>
         <h4>Simplified</h4>
         <ul>
@@ -129,7 +129,6 @@
           <li>Everyone pays 35% on short-term profit and 15% on long-term. Real rates depend on your income.</li>
           <li>There are no state taxes, and leftover losses aren't used. Free play ignores wash sales.</li>
           <li>Trading is free, and the tax isn't taken out of the portfolio.</li>
-          <li>The Exception Desk has one right answer per account. Real life may not.</li>
         </ul>
       </article>
       <article class="label">
@@ -152,11 +151,14 @@
         <ul>
           <li>Trading desks weigh tracking error against tax.</li>
           <li>Tracking error counts how risky each holding is, and how much they move together.</li>
+          <li>The rules on stock splits, wash sales and retirement accounts.</li>
         </ul>
         <h4>Simplified</h4>
         <ul>
           <li>The accounts, limits and risk numbers are made up.</li>
           <li>There's one right call per trade. Real desks argue.</li>
+          <li>The AI is a script that's wrong three times a round. No real AI runs in the game.</li>
+          <li>Every sale is taxed at 15%, as if held for over a year.</li>
         </ul>
       </article>
     </div>

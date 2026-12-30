@@ -1,8 +1,13 @@
 {
-  const { CLIENTS, sprite, raccoon, starRow, money, render } = Shared;
-  const { BAND, MAX_ERROR, POINT, SIZES, ROUNDS } = Tickets;
+  const { CLIENTS, sprite, starRow, money, render } = Shared;
+  const { BAND, MAX_ERROR, MAX_TAX, POINT, SIZES, ROUNDS } = Tickets;
   const $ = (id) => document.getElementById(id);
   const GAUGE_MAX = 50; // the gauges run from 0% to 50% of the account
+
+  const CALL_NAMES = { trade: "Trade", hold: "Hold", adjust: "Adjust", bug: "Bug" };
+  const ROBOT = ["....rr....", "....gg....", ".gggggggg.", ".gkkkkkkg.", "ggkbkkbkgg", "ggkkkkkkgg", ".gkMMMMkg.", ".gggggggg.", "..dd..dd..", "..dd..dd.."];
+  const MOUTHS = { calm: "bbbb", happy: "nnnn", sad: "krrk" };
+  const robot = (mood) => sprite(ROBOT.map((row) => row.replace("MMMM", MOUTHS[mood])));
 
   // --- State ---
 
@@ -27,18 +32,11 @@
   const decimal = (n) => `${n.toFixed(1)}%`;
   const change = (from, to) => (from === to ? from : `${from} to ${to}`);
 
-  function order(row) {
-    const name = Tickets.nameOf(row.stock);
-    if (row.move > 0) return `<li><span>Buy ${money(row.move * POINT)} of ${name}</span></li>`;
-    const result = `${money(Math.abs(row.gain))} ${row.gain < 0 ? "loss" : "profit"}`;
-    return `<li><span>Sell ${money(-row.move * POINT)} of ${name}</span>
-      <small>${result}, held ${row.longTerm ? "over" : "under"} a year</small></li>`;
-  }
-
   function holding(row, graded) {
     const tone = graded ? (row.ok ? "good-text" : "bad-text") : "";
-    return `<div class="holding">
-      <span>${Tickets.nameOf(row.stock)}</span>
+    const order = row.move ? `<small>${row.move < 0 ? "Sell" : "Buy"} ${money(Math.abs(row.move) * POINT)}</small>` : "";
+    return `<div class="holding ${row.move ? "moving" : ""}">
+      <span>${Tickets.nameOf(row.stock)}${order}</span>
       <div class="gauge" role="img" aria-label="Allowed: ${row.target - BAND}% to ${row.target + BAND}%">
         <i class="zone" style="left:${clamp(row.target - BAND)}%;width:${clamp(2 * BAND)}%"></i>
         <i class="was" style="left:${clamp(row.before)}%"></i>
@@ -49,12 +47,12 @@
   }
 
   function numbers(view, start, graded) {
-    const fine = (v) => v.rows.filter((r) => r.ok).length;
     const tone = (ok) => (graded ? (ok ? "good-text" : "bad-text") : "");
+    const gain = view.rows.reduce((sum, r) => sum + r.gain, 0);
+    const taxed = `On a ${money(Math.abs(gain))} ${gain < 0 ? "loss" : "profit"}`;
     return [
-      ["Tracking error", change(decimal(start.error), decimal(view.error)), `Max ${MAX_ERROR}%`, view.limits.error],
-      ["Tax", money(view.tax), `Max ${money(view.budget)}`, view.limits.tax],
-      ["In range", change(fine(start), fine(view)), `Out of ${view.rows.length}`, view.limits.range],
+      ["Tracking error", change(decimal(start.error), decimal(view.error)), `Max ${MAX_ERROR}% off target`, view.limits.error],
+      ["Tax", view.tax < 0 ? `Saves ${money(-view.tax)}` : money(view.tax), `${taxed}. Max ${money(MAX_TAX)}`, view.limits.tax],
     ].map(([label, value, limit, ok]) => `<div><dt>${label}</dt><dd class="${tone(ok)}">${value}<small>${limit}</small></dd></div>`).join("");
   }
 
@@ -64,29 +62,33 @@
     const graded = step === "size" || (step === "done" && t.right === "adjust");
     render($("portrait"), sprite(CLIENTS[t.sprite]));
     $("client").textContent = t.client;
-    $("account").textContent = `${t.retirement ? "Retirement" : "Taxed"}, $100,000`;
-    render($("orders"), view.rows.filter((r) => r.move).sort((a, b) => a.move - b.move).map(order).join("") || "<li>No trade</li>");
+    $("account").textContent = t.retirement ? "$100,000, tax-free" : "$100,000";
     render($("holdings"), view.rows.map((r) => holding(r, graded)).join(""));
     render($("numbers"), numbers(view, Tickets.preview(t, 0), graded));
+    $("note").hidden = !t.note;
+    $("note").textContent = t.note ?? "";
+    $("ai-call").textContent = `${CALL_NAMES[t.ai.call]}.`;
+    $("ai-claim").textContent = t.ai.claim;
     $("choices").hidden = step !== "choose";
     $("sizer").hidden = step !== "size";
     $("result").hidden = step !== "done";
     $("send").disabled = !view.ok;
+    const aiRight = t.ai.call === t.right;
+    render($("robot"), robot(step !== "done" ? "calm" : aiRight ? "happy" : "sad"));
     if (step !== "done") return;
     const good = results[index];
-    render($("raccoon"), raccoon(good ? "sad" : "happy"));
     $("verdict").className = good ? "good-text" : "bad-text";
-    $("verdict").textContent = good ? (t.right === "adjust" ? "Fixed it" : "Good call") : `The answer was ${t.right}`;
+    $("verdict").textContent = good ? (aiRight ? "Good call" : "You caught it") : aiRight ? "The AI was right" : "The AI was wrong too";
     $("why").textContent = t.why;
     $("next").textContent = index + 1 < ROUNDS ? "Next" : "Finish";
   }
 
   function drawEnd() {
     const correct = results.filter(Boolean).length;
-    const missed = [...new Set(round.filter((_, i) => !results[i]).map((t) => t.right))];
+    const slips = round.map((t, i) => (t.ai.call === t.right ? null : results[i])).filter((x) => x !== null);
     $("end-title").textContent = `${correct} of ${ROUNDS} right`;
     render($("stars"), starRow(Tickets.stars(correct)));
-    render($("lessons"), missed.map((call) => `<li>${Tickets.RULES[call]}</li>`).join(""));
+    $("summary").textContent = `The AI was wrong ${slips.length} times. You caught ${slips.filter(Boolean).length}.`;
   }
 
   function draw() {
@@ -104,9 +106,11 @@
 
   // --- Moves ---
 
-  function show(id) {
+  // Scrolls as little as it takes to see all of it, or the top if it doesn't fit.
+  function show(id, all = id) {
     draw();
     $(id).focus({ preventScroll: true });
+    $(all).scrollIntoView({ block: "nearest" });
     $(id).scrollIntoView({ block: "nearest" });
   }
   function finish(good) {
@@ -134,11 +138,11 @@
   $("send").addEventListener("click", () => finish(true));
   $("next").addEventListener("click", () => {
     open(index + 1);
-    show(index < ROUNDS ? "client" : "end-title");
+    show(index < ROUNDS ? "client" : "end-title", index < ROUNDS ? "ticket" : "end");
   });
   $("again").addEventListener("click", () => {
     newRound();
-    show("client");
+    show("client", "ticket");
   });
 
   newRound();
