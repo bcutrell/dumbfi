@@ -4,17 +4,17 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Drift Happens | DumbFi</title>
-<meta name="description" content="Check the machine's trade, then make the call.">
+<meta name="description" content="An AI checks every trade. Catch it when it's wrong.">
 <link rel="canonical" href="https://bcutrell.github.io/dumbfi/drift-happens/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="DumbFi">
 <meta property="og:title" content="Drift Happens | DumbFi">
-<meta property="og:description" content="Check the machine's trade, then make the call.">
+<meta property="og:description" content="An AI checks every trade. Catch it when it's wrong.">
 <meta property="og:url" content="https://bcutrell.github.io/dumbfi/drift-happens/">
 <meta property="og:image" content="https://bcutrell.github.io/dumbfi/assets/previews/drift-happens.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="A proposed trade, with its tax and tracking error">
+<meta property="og:image:alt" content="A robot that says: Trust me. Trade.">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preload" href="../assets/dumbpix.ttf" as="font" type="font/ttf" crossorigin>
 <link rel="icon" href="../assets/favicon.svg">
@@ -27,6 +27,7 @@
 <header class="band top">
   <nav class="topbar"><a href="../">&lt; All DumbFi toys</a></nav>
   <h1>Drift Happens</h1>
+  <p>Check the AI. It's sometimes wrong.</p>
 </header>
 
 <main class="band">
@@ -41,15 +42,20 @@
       </div>
     </div>
 
-    <ul id="orders" class="orders" aria-label="The machine's trade"></ul>
     <div id="holdings" class="holdings"></div>
     <dl id="numbers" class="numbers"></dl>
+    <p id="note" class="note" hidden></p>
+
+    <div class="ai">
+      <div id="robot"></div>
+      <p><b id="ai-call"></b> <span id="ai-claim"></span></p>
+    </div>
 
     <div id="choices" class="choices">
-      <button id="trade" class="btn btn-red" type="button">Trade<small>It fixes a problem</small></button>
-      <button id="hold" class="btn" type="button">Hold<small>There's no problem</small></button>
-      <button id="adjust" class="btn" type="button">Adjust<small>It's the wrong size</small></button>
-      <button id="bug" class="btn" type="button">Bug<small>That can't be right</small></button>
+      <button id="trade" class="btn btn-red" type="button">Trade<small>It helps</small></button>
+      <button id="hold" class="btn" type="button">Hold<small>Leave it alone</small></button>
+      <button id="adjust" class="btn" type="button">Adjust<small>Wrong size</small></button>
+      <button id="bug" class="btn" type="button">Bug<small>Wrong numbers</small></button>
     </div>
 
     <div id="sizer" class="sizer" tabindex="-1" hidden>
@@ -59,20 +65,16 @@
     </div>
 
     <div id="result" class="result" tabindex="-1" hidden>
-      <div id="raccoon"></div>
-      <div>
-        <h3 id="verdict"></h3>
-        <p id="why"></p>
-      </div>
+      <h3 id="verdict"></h3>
+      <p id="why"></p>
       <button id="next" class="btn btn-red wide" type="button"></button>
     </div>
-    <p class="hint">Tracking error is how far an account can stray from its target mix.</p>
   </section>
 
   <section id="end" class="panel" aria-labelledby="end-title" hidden>
     <h2 id="end-title" tabindex="-1"></h2>
     <div id="stars" class="stars"></div>
-    <ul id="lessons"></ul>
+    <p id="summary"></p>
     <button id="again" class="btn btn-red wide" type="button">Play again</button>
   </section>
 </main>
@@ -82,7 +84,6 @@
 </footer>
 <script src="../assets/swirl.js"></script>
 <script src="../rebalance/tax-lots.js"></script>
-<script src="../rebalance/desk.js"></script>
 <script src="../rebalance/shared.js"></script>
 <script src="tickets.js"></script>
 <script src="game.js"></script>
