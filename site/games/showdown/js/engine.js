@@ -4,7 +4,6 @@ import { ASSET_IDS, LEGENDS, MOVES, STRATEGIES, YEARS } from './content.js';
 
 export const START_CASH = 1_000_000;
 export const FEE = 0.001; // 0.1% of whatever changes hands
-const DOUBLES = 3; // double-downs per year
 const EVEN = 0.0005; // returns closer than this show as the same number
 
 const fill = (weights) => Object.fromEntries(ASSET_IDS.map((id) => [id, weights[id] ?? 0]));
@@ -25,22 +24,20 @@ export function isLocked(legendId, year) {
 }
 
 /** The mix a move would leave you with. Does not charge fees or change anything. */
-export function previewMove(weights, moveId, { doubled = false, start } = {}) {
+export function previewMove(weights, moveId, start) {
   const move = MOVES[moveId];
   if (move.hold) return { ...weights };
   if (move.reset) return fill(start);
 
   const sources = (move.from ?? ASSET_IDS).filter((id) => id !== move.to);
   const available = sources.reduce((sum, id) => sum + weights[id], 0);
-  const shifted = Math.min(move.amount * (doubled ? 2 : 1), available);
+  const shifted = Math.min(move.amount, available);
   const next = { ...weights };
   if (available <= 0) return next;
   for (const id of sources) next[id] -= (shifted * weights[id]) / available;
   next[move.to] += shifted;
   return next;
 }
-
-const canDouble = (moveId) => Boolean(MOVES[moveId].amount);
 
 /** Share of the portfolio that has to be sold to get from one mix to another. */
 export const turnover = (before, after) =>
@@ -105,7 +102,6 @@ export function newGame(market, { legendId, strategyId, year, seed = 1 }) {
     start,
     weights: start,
     month: 0,
-    doubles: DOUBLES,
     fees: 0,
     values: [START_CASH],
     legend: legendPath(market, legendId, year, seed),
@@ -119,14 +115,13 @@ export const isOver = (game) => game.month >= 12;
 export const offers = (game) => [...YEARS[game.year].headlines[game.month].moves, 'hold'];
 
 /** Play one move, then live through the month. Returns a new game. */
-export function play(market, game, moveId, doubled = false) {
+export function play(market, game, moveId) {
   if (isOver(game)) throw new Error('The year is over');
   if (!offers(game).includes(moveId)) throw new Error(`${moveId} was not dealt this month`);
-  const double = doubled && canDouble(moveId) && game.doubles > 0;
 
   const returns = returnsFor(market, game.year, game.month);
   const value = game.values.at(-1);
-  const mix = previewMove(game.weights, moveId, { doubled: double, start: game.start });
+  const mix = previewMove(game.weights, moveId, game.start);
   const fee = value * turnover(game.weights, mix) * FEE;
   const step = grow(mix, returns);
   const next = (value - fee) * step.growth;
@@ -137,7 +132,6 @@ export function play(market, game, moveId, doubled = false) {
     ...game,
     weights: step.weights,
     month: game.month + 1,
-    doubles: game.doubles - (double ? 1 : 0),
     fees: game.fees + fee,
     values: [...game.values, next],
     lazy: { values: [...game.lazy.values, game.lazy.values.at(-1) * lazy.growth], weights: lazy.weights },
@@ -146,7 +140,6 @@ export function play(market, game, moveId, doubled = false) {
       {
         month: game.month,
         moveId,
-        doubled: double,
         mix,
         returns,
         // What this one decision was worth that month, compared with not trading.

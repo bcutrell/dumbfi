@@ -25,7 +25,7 @@ Then open <http://localhost:8000>.
 | `games/showdown/` | Trust Me Bro Backtests |
 | `rebalance/` | Rebalance Rumble and its free play page |
 | `drift-happens/` | Drift Happens. It uses the tax rules and pictures in `rebalance/` |
-| `tax-dashboard/` | Tax Lot Dashboard |
+| `tax-dashboard/` | Thanks a (Tax) Lot |
 | `how-it-works/` | How the sausage is made. Update it when a tool's numbers or rules change |
 
 To add a tool, make a folder with an `index.html`, link `assets/dumbfi.css` and `assets/page.css`, and copy one of the `<article>` cards on the home page. Its link preview picture goes in `assets/previews/`.
@@ -38,7 +38,7 @@ Every push to `main` that changes `site/` is published by `.github/workflows/pag
 
 `make test` runs the money math tests with Node 22 or newer. They also run on every pull request that changes the site.
 
-`make game-data` downloads market history again and rewrites the game's data file. `data/sample_prices.csv` holds the 2024 prices behind the Tax Lot Dashboard. `make font` redraws the pixel font.
+`make game-data` downloads market history again and rewrites the game's data file. `data/sample_prices.csv` holds the 2024 prices behind Thanks a (Tax) Lot. `make font` redraws the pixel font.
 
 This site grew out of earlier Python and Go experiments. The [last version with that code](https://github.com/bcutrell/dumbfi/tree/18234155fadffdb899e0108a7525e56b7e80eacd) is still here.
 

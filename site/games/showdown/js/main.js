@@ -282,7 +282,7 @@ function newsBox(game, ...content) {
   return el('div', { cls: 'news' }, steady(newsText(...content), [
     ...YEARS[game.year].headlines.map(({ text, sub }, i) => ghost(headlineKicker(game.year, i), text, sub)),
     ghost(
-      `You played ${longest(MOVE_NAMES)} ×2`,
+      `You played ${longest(MOVE_NAMES)}`,
       `You ${percent(-0.1)} · ${surname(game.legendId)} ${percent(-0.1)}`,
       `▼ Month lost. Your card added ${money(100_000)}.`),
   ]));
@@ -291,38 +291,27 @@ const headlineKicker = (year, month) => `The Daily Dumb · ${MONTHS[month]} ${ye
 
 const MOVE_NAMES = Object.values(MOVES).map((move) => move.name);
 
-function moveText({ amount, blurb }, doubled) {
-  return doubled && amount ? blurb.replace(share(amount), share(Math.min(1, amount * 2))) : blurb;
-}
-const LONGEST_BLURB = longest(Object.values(MOVES).map((move) => moveText(move, true)));
+const LONGEST_BLURB = longest(Object.values(MOVES).map((move) => move.blurb));
 
-function handCard(id, i, props, doubled = false) {
-  const text = steady(moveText(MOVES[id], doubled), [LONGEST_BLURB]);
-  const card = el('button', { cls: 'card', style: { '--i': i, '--tilt': `${i % 2 ? -2 : 2}deg` }, ...props },
+function handCard(id, i, props) {
+  return el('button', { cls: 'card', style: { '--i': i, '--tilt': `${i % 2 ? -2 : 2}deg` }, ...props },
     el('span', { cls: 'key', 'aria-hidden': 'true' }, String(i + 1)),
     el('span', { cls: 'name' }, steady(MOVES[id].name, [longest(MOVE_NAMES)])),
     el('span', { cls: 'art' }, sprite(id)),
-    el('span', { cls: 'text' }, text));
-  return { id, card, text: text.firstChild };
+    el('span', { cls: 'text' }, steady(MOVES[id].blurb, [LONGEST_BLURB])));
 }
 
 function turnScreen(game) {
   const news = YEARS[game.year].headlines[game.month];
   const mix = mixPanel(game.weights);
-  let doubled = false;
-  let showing = null; // the card whose new mix is on show
-
-  const preview = (id) => {
-    showing = id;
-    mix.preview(id && previewMove(game.weights, id, { doubled, start: game.start }));
-  };
+  const preview = (id) => mix.preview(id && previewMove(game.weights, id, game.start));
 
   const cards = offers(game).map((id, i) => {
     sound.deal(i);
     return handCard(id, i, {
       onclick: () => {
         sound.play();
-        resultScreen(play(MARKET, game, id, doubled));
+        resultScreen(play(MARKET, game, id));
       },
       onpointerenter: () => preview(id),
       onfocus: () => preview(id),
@@ -331,18 +320,8 @@ function turnScreen(game) {
     });
   });
 
-  const double = el('button', {
-    cls: 'double',
-    'aria-pressed': 'false',
-    disabled: game.doubles === 0,
-    onclick: () => {
-      doubled = !doubled;
-      sound.click();
-      double.setAttribute('aria-pressed', String(doubled));
-      for (const { id, text } of cards) text.textContent = moveText(MOVES[id], doubled);
-      preview(showing);
-    },
-  }, el('b', {}, '×2'), ' Double down', el('br'), `${game.doubles} left`);
+  // Holds the place of the next-month button, so playing a card moves nothing.
+  const gap = el('span', { cls: 'btn onward gap', 'aria-hidden': 'true' });
 
   const headline = el('h2', { tabindex: -1 }, news.text);
   show(
@@ -353,13 +332,13 @@ function turnScreen(game) {
           game.month === 0 ? `${news.sub} Pick a card to play.`.trim() : news.sub),
         chartBox(game),
         mix.node,
-        el('div', { cls: 'hand' }, cards.map((c) => c.card), double))),
-    { ...Object.fromEntries(cards.map((c, i) => [String(i + 1), () => c.card.click()])), d: () => double.click() },
+        el('div', { cls: 'hand' }, cards, gap))),
+    Object.fromEntries(cards.map((card, i) => [String(i + 1), () => card.click()])),
   );
   headline.focus({ preventScroll: true });
 }
 
-const played = (turn) => `${MOVES[turn.moveId].name}${turn.doubled ? ' ×2' : ''}`;
+const played = (turn) => MOVES[turn.moveId].name;
 const addedOrCost = (turn) => (turn.edge > 0 ? 'added' : 'cost'); // compared with doing nothing
 /** The return of month `i` (0 to 11), from a list of month-end values. */
 const monthReturn = (values, i) => values[i + 1] / values[i] - 1;
@@ -382,7 +361,7 @@ function resultScreen(game) {
   const hand = offers({ ...game, month: turn.month }).map((id, i) => handCard(id, i, {
     cls: id === turn.moveId ? 'card played' : 'card',
     disabled: true,
-  }, turn.doubled).card);
+  }));
 
   show(
     el('section', { cls: 'game' },

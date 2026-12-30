@@ -49,10 +49,10 @@
   function numbers(view, start, graded) {
     const tone = (ok) => (graded ? (ok ? "good-text" : "bad-text") : "");
     const gain = view.rows.reduce((sum, r) => sum + r.gain, 0);
-    const taxed = `On a ${money(Math.abs(gain))} ${gain < 0 ? "loss" : "profit"}`;
+    const taxed = gain < 0 ? `On a ${money(-gain)} loss` : `On a ${money(gain)} profit. Max ${money(MAX_TAX)}`;
     return [
       ["Tracking error", change(decimal(start.error), decimal(view.error)), `Max ${MAX_ERROR}% off target`, view.limits.error],
-      ["Tax", view.tax < 0 ? `Saves ${money(-view.tax)}` : money(view.tax), `${taxed}. Max ${money(MAX_TAX)}`, view.limits.tax],
+      ["Tax", view.tax < 0 ? `Saves ${money(-view.tax)}` : money(view.tax), taxed, view.limits.tax],
     ].map(([label, value, limit, ok]) => `<div><dt>${label}</dt><dd class="${tone(ok)}">${value}<small>${limit}</small></dd></div>`).join("");
   }
 
@@ -62,7 +62,7 @@
     const graded = step === "size" || (step === "done" && t.right === "adjust");
     render($("portrait"), sprite(CLIENTS[t.sprite]));
     $("client").textContent = t.client;
-    $("account").textContent = t.retirement ? "$100,000, tax-free" : "$100,000";
+    $("account").textContent = t.retirement ? "$100,000 retirement account" : "$100,000";
     render($("holdings"), view.rows.map((r) => holding(r, graded)).join(""));
     render($("numbers"), numbers(view, Tickets.preview(t, 0), graded));
     $("note").hidden = !t.note;

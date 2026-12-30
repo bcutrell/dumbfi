@@ -10,7 +10,7 @@
 const Tickets = (() => {
   const node = typeof module !== "undefined";
   const T = node ? require("../rebalance/tax-lots.js") : TaxLots;
-  const { PEOPLE, makeDice, money } = node ? require("../rebalance/shared.js") : Shared;
+  const { money } = node ? require("../rebalance/shared.js") : Shared;
 
   const CALLS = ["trade", "hold", "adjust", "bug"];
   const ROUNDS = 8;
@@ -24,11 +24,35 @@ const Tickets = (() => {
   const SWING = { MOON: 0.3, DUCK: 0.25, SOCK: 0.2, NAPS: 0.15 };
   const TOGETHER = 0.3;
 
+  // [picture in Shared.CLIENTS, name]
+  const PEOPLE = [
+    ["gnome", "Larry the Lawn Gnome"], ["gnome", "Sherry, Head Gnome"],
+    ["ghost", "Linda, Also a Ghost"], ["ghost", "The Late Mr. Pibb"],
+    ["pirate", "First Mate Crumbs"], ["pirate", "Dread Pirate Susan"],
+    ["vampire", "Countess Pivot Table"], ["vampire", "Vlad from Accounting"],
+    ["yeti", "Greg Yeti"], ["yeti", "Big Kevin"],
+    ["wizard", "Pam, Deputy Wizard"], ["wizard", "Merlin's Landlord"],
+  ];
+
+  // Everything random goes through these, so tests can replay a round.
+  function makeDice(random) {
+    const pick = (list) => list[Math.floor(random() * list.length)];
+    const shuffle = (list) => {
+      const out = [...list];
+      for (let i = out.length - 1; i > 0; i--) {
+        const j = Math.floor(random() * (i + 1));
+        [out[i], out[j]] = [out[j], out[i]];
+      }
+      return out;
+    };
+    return { random, pick, shuffle };
+  }
+
   const { sum } = T;
   const NAMES = { MOON: "Moon Cheese", DUCK: "Rubber Duck", SOCK: "Lost Sock", NAPS: "Nap Pods" };
   const nameOf = (stock) => NAMES[stock];
 
-  // --- The three numbers ---
+  // --- Tax and tracking error ---
 
   // How far the account's yearly return is likely to drift from its target
   // mix's, in percent: the size of the gaps, weighed by how risky each one is.
@@ -38,6 +62,7 @@ const Tickets = (() => {
   }
 
   // What the account looks like with the trade at this size, where 1 is as proposed.
+  // Tax below zero is what a loss saves.
   function preview(ticket, size = 1) {
     const rows = ticket.rows.map((row) => {
       const move = row.move * size;
@@ -45,7 +70,7 @@ const Tickets = (() => {
     });
     return check({
       rows,
-      tax: ticket.retirement ? 0 : Math.max(0, sum(rows.map((r) => r.gain))) * TAX_RATE,
+      tax: ticket.retirement ? 0 : sum(rows.map((r) => r.gain)) * TAX_RATE,
       error: trackingError(rows.map((r) => r.after - r.target)),
     });
   }
@@ -137,12 +162,12 @@ const Tickets = (() => {
     taxedLoss({ view }) {
       for (const r of view.rows.filter((x) => x.move < 0)) r.gain = -Math.abs(r.gain);
       view.tax = 300;
-      return "a sale at a loss isn't taxed, so the tax should be $0";
+      return "a sale at a loss isn't taxed";
     },
     taxedRetirement({ view, ticket }) {
       ticket.retirement = true;
       view.tax = 300;
-      return "this is a retirement account, so the tax should be $0";
+      return "sales in a retirement account aren't taxed";
     },
   };
 
@@ -176,23 +201,20 @@ const Tickets = (() => {
     wash(dice) {
       const days = dice.pick([6, 12, 21, 45, 60, 90]);
       const counts = days > 30;
-      const tax = -450; // 15% of a $3,000 loss
       return {
         right: counts ? "trade" : "hold",
         rows: [row("MOON", 30, 30, 0, 0), row("DUCK", 20, 20, 0, 0), row("SOCK", 20, 24, -5, -0.6), row("NAPS", 30, 26, 5, 0)],
-        tax, days,
+        days,
         note: `They last bought Lost Sock ${days} days ago. A loss doesn't count within 30 days of buying more.`,
-        because: counts ? `${days} days is long enough, so the loss counts and saves ${money(-tax)}`
+        because: counts ? `${days} days is long enough, so the loss counts and saves $450 in tax`
           : `${days} days is too soon, so the loss doesn't count yet. That's a wash sale`,
-        claims: { trade: `This loss saves ${money(-tax)} in tax.`, hold: "The loss won't count yet." },
+        claims: { trade: "This loss saves $450 in tax.", hold: "The loss won't count yet." },
       };
     },
   };
 
   function makeNoted(name, dice) {
-    const ticket = { retirement: false, kind: name, ...NOTES[name](dice) };
-    const view = preview(ticket);
-    return { ...ticket, view: { ...view, tax: ticket.tax ?? view.tax } };
+    return { retirement: false, kind: name, ...NOTES[name](dice) };
   }
 
   // --- What the AI says ---
@@ -205,6 +227,8 @@ const Tickets = (() => {
     return view.limits.tax ? null : "the tax is too high";
   }
 
+  // "Rubber Duck is too high" becomes "Rubber Duck ends up too high".
+  const endsUp = (text) => text.replace(/^([A-Z].*) is/, "$1 ends up");
   const capital = (text) => text[0].toUpperCase() + text.slice(1);
 
   const noTax = () => "There shouldn't be any tax.";
@@ -223,11 +247,11 @@ const Tickets = (() => {
     const before = preview(ticket, 0);
     const widest = before.rows.reduce((a, b) => (Math.abs(b.after - b.target) > Math.abs(a.after - a.target) ? b : a));
     const sale = ticket.rows.find((r) => r.move < 0);
-    const fake = dice.pick(ticket.view.tax ? ["missingMoney", "oversold", "taxedLoss"] : ["missingMoney", "oversold"]);
+    const fake = dice.pick(ticket.view.tax > 0 ? ["missingMoney", "oversold", "taxedLoss"] : ["missingMoney", "oversold"]);
     return {
       trade: `${capital(problem(before) ?? `${nameOf(widest.stock)} is too ${widest.after > widest.target ? "high" : "low"}`)}, and this fixes it.`,
       hold: "Everything is within its limits.",
-      adjust: `Good idea, but ${(problem(ticket.view) ?? "the tax is too high").replace(/^([A-Z].*) is/, "$1 ends up")}.`,
+      adjust: `Good idea, but ${endsUp(problem(ticket.view) ?? "the tax is too high")}.`,
       bug: BUG_CLAIMS[ticket.bug ?? fake](nameOf(sale.stock)),
     }[said];
   }
@@ -235,7 +259,7 @@ const Tickets = (() => {
   // The mistakes the AI can make on a ticket.
   function mistakes(ticket) {
     if (ticket.claims) return Object.keys(ticket.claims).filter((call) => call !== ticket.right);
-    if (ticket.right === "trade") return ticket.view.tax ? ["hold", "adjust", "bug"] : ["hold", "bug"];
+    if (ticket.right === "trade") return ticket.view.tax > 0 ? ["hold", "adjust", "bug"] : ["hold", "bug"];
     return ticket.right === "adjust" ? ["trade", "hold"] : ["trade"];
   }
 
@@ -244,8 +268,13 @@ const Tickets = (() => {
   function because(ticket) {
     const [before, after] = [preview(ticket, 0), preview(ticket)];
     if (ticket.right === "hold") return `everything is within its limits, so this just wastes ${money(after.tax)} on tax`;
-    if (ticket.right === "trade") return `${problem(before)}, and this fixes it ${after.tax ? `for ${money(after.tax)} in tax` : "with no tax"}`;
-    return `${problem(before)}, but at this size ${problem(after).replace(/^([A-Z].*) is/, "$1 ends up")}`;
+    if (ticket.right === "trade") {
+      const cost = after.tax > 0 ? `for ${money(after.tax)} in tax` : after.tax < 0 ? `and saves ${money(-after.tax)} in tax` : "with no tax";
+      return `${problem(before)}, and this fixes it ${cost}`;
+    }
+    const was = problem(before);
+    const name = was.split(" is ")[0];
+    return `${was}, but at this size ${endsUp(problem(after)).replace(`${name} ends`, "it ends")}`;
   }
 
   const PRO = { trade: "send it", hold: "leave it alone", adjust: "change the size", bug: "stop and flag it" };

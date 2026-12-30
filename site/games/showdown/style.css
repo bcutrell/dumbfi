@@ -280,22 +280,8 @@ main {
 .hand .card.played { transform: translateY(-14px); border-color: var(--gold); filter: none; }
 .hand .card:disabled { animation: none; cursor: default; }
 .hand .card .key { position: absolute; top: -14px; left: -10px; background: var(--deep); color: #fff; border-radius: 6px; padding: 1px 8px; }
-.double {
-  align-self: center;
-  flex: none;
-  width: 150px;
-  border: 0;
-  border-radius: 10px;
-  padding: 12px 8px;
-  background: #6f52ac;
-  box-shadow: var(--shadow);
-  line-height: 1.15;
-}
-.double b { display: block; font-size: 40px; line-height: 1; font-weight: 400; }
-.double[aria-pressed='true'] { background: #a83229; animation: throb 0.7s ease-in-out infinite; }
 .onward { align-self: center; flex: none; width: 150px; padding: 16px 8px; }
-.double:disabled { background: #46545a; cursor: not-allowed; animation: none; }
-@keyframes throb { 50% { transform: scale(1.05) rotate(-1deg); } }
+.gap { visibility: hidden; }
 
 /* The end */
 .end { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; justify-items: center; }
@@ -368,9 +354,9 @@ dialog a { color: var(--gold); }
   .chip-link { padding: 7px 8px; }
   .hand { flex-wrap: wrap; }
   .hand .card { flex: 1 1 44%; width: auto; }
-  .double, .onward { width: 100%; min-height: 76px; }
-  .onward { position: sticky; bottom: 10px; z-index: 3; } /* in reach without scrolling past the cards */
-  .double b { display: inline; font-size: 20px; }
+  /* Always in reach, and over the page so nothing moves to make room. */
+  .onward { position: fixed; inset: auto 16px 12px; z-index: 3; width: auto; }
+  .game { padding-bottom: 72px; }
   .title h1 { font-size: 60px; }
   .fan .sprite { width: 56px; height: 56px; }
   .finals { grid-template-columns: 1fr; }
