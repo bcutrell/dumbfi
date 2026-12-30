@@ -62,7 +62,7 @@
     const graded = step === "size" || (step === "done" && t.right === "adjust");
     render($("portrait"), sprite(CLIENTS[t.sprite]));
     $("client").textContent = t.client;
-    $("account").textContent = t.retirement ? "$100,000 in a retirement account" : "$100,000";
+    $("account").textContent = t.retirement ? "$100,000 retirement account" : "$100,000";
     render($("holdings"), view.rows.map((r) => holding(r, graded)).join(""));
     render($("numbers"), numbers(view, Tickets.preview(t, 0), graded));
     $("note").hidden = !t.note;
