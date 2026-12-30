@@ -13,7 +13,6 @@ main.band { padding-top: 12px; }
 .who p { margin: 4px 0 0; }
 .portrait { padding: 5px; background: #8fb7b1; border: 4px solid var(--ink); border-radius: var(--radius); }
 
-
 .holdings { margin: 16px 0; }
 .holding { display: grid; grid-template-columns: 8em minmax(0, 1fr) 8em; gap: 14px; align-items: center; min-height: 38px; }
 .holding small { display: block; white-space: nowrap; font-size: 14px; color: var(--gold); }
@@ -55,7 +54,9 @@ main.band { padding-top: 12px; }
 @media (max-width: 600px) {
   header.band { padding-bottom: 0; }
   .topbar { padding: 12px 0 8px; }
-  .progress { margin-bottom: 12px; }
+  .top p { margin: 4px 0 0; }
+  main.band { padding-top: 8px; }
+  .progress { margin-bottom: 10px; }
   h1 { font-size: 30px; }
   h2 { font-size: 20px; }
   .who { grid-template-columns: 48px minmax(0, 1fr); gap: 12px; }

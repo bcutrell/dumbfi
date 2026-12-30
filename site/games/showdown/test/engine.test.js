@@ -49,7 +49,6 @@ test('a move shifts the right amount and keeps the mix at 100%', () => {
   near(after.gold, 0.25);
   near(after.stocks, 0.45);
   near(total(after), 1);
-  near(previewMove(mix, 'shiny', { doubled: true }).gold, 0.5);
 });
 
 test('panic only sells risky things, and never more than you own', () => {
@@ -66,7 +65,7 @@ test('no mix goes negative or loses money to rounding', () => {
   for (const moveId of Object.keys(MOVES)) {
     for (const s of Object.values(STRATEGIES)) {
       const mix = Object.fromEntries(ASSET_IDS.map((id) => [id, s.weights[id] ?? 0]));
-      const after = previewMove(mix, moveId, { doubled: true, start: s.weights });
+      const after = previewMove(mix, moveId, s.weights);
       near(total(after), 1);
       for (const w of Object.values(after)) assert.ok(w >= -1e-12);
     }
@@ -87,12 +86,11 @@ test('trading charges the fee, and doing nothing is free', () => {
   near(play(market, game, 'hold').values[1], START_CASH);
 });
 
-test('double downs run out', () => {
+test('the year ends after December', () => {
   const market = flat({});
   let game = newGame(market, { legendId: 'buffett', strategyId: 'sampler', year: 2008 });
-  while (!isOver(game)) game = play(market, game, offers(game)[0], true);
-  assert.equal(game.doubles, 0);
-  assert.equal(game.log.filter((t) => t.doubled).length, 3);
+  while (!isOver(game)) game = play(market, game, offers(game)[0]);
+  assert.equal(game.log.length, 12);
   assert.throws(() => play(market, game, 'hold'));
 });
 

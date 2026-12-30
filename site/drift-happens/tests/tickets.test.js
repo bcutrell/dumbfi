@@ -84,9 +84,9 @@ test("bug: the screen shows something impossible, and only bugs do", () => {
   for (const t of plain) assert.equal(impossible(t), t.right === "bug", `${t.bug ?? t.right}: ${t.why}`);
   assert.equal(new Set(calls("bug").map((t) => t.bug)).size, Object.keys(Tickets.BUGS).length);
 });
-test("the tax on the screen is 15% of the profit", () => {
+test("the tax on the screen is 15% of the profit, or what a loss saves", () => {
   for (const t of plain.filter((x) => x.right !== "bug" && !x.retirement)) {
-    near(t.view.tax, Math.max(0, t.view.rows.reduce((sum, r) => sum + r.gain, 0)) * 0.15);
+    near(t.view.tax, t.view.rows.reduce((sum, r) => sum + r.gain, 0) * 0.15);
   }
 });
 

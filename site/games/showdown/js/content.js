@@ -69,7 +69,7 @@ export const STRATEGIES = {
 };
 
 // A move shifts `amount` of the whole portfolio into `to`, taken from `from`
-// (or from everything else). Doubling down doubles the amount.
+// (or from everything else).
 export const MOVES = {
   dip: { name: 'Buy Stocks', amount: 0.25, to: 'stocks', blurb: 'Move 25% into stocks.' },
   nerds: { name: 'Back the Nerds', amount: 0.25, to: 'tech', blurb: 'Move 25% into tech.' },
